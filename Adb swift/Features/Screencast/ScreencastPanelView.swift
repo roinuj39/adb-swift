@@ -111,8 +111,7 @@ struct ScreencastPanelView: View {
                     Label("Back", systemImage: "chevron.backward")
                         .frame(minWidth: 70)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.secondary)
+                .buttonStyle(.bordered)
 
                 Button {
                     triggerKey(.home)
@@ -128,8 +127,7 @@ struct ScreencastPanelView: View {
                     Label("Recents", systemImage: "square.on.square")
                         .frame(minWidth: 85)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.secondary)
+                .buttonStyle(.bordered)
 
                 Divider().frame(height: 18)
 

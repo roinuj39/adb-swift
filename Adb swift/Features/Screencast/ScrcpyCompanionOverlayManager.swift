@@ -57,7 +57,10 @@ final class ScrcpyCompanionOverlayManager {
         isCollapsed = defaults.bool(forKey: Self.collapsedKey)
         // The headless clipboard scrcpy has no window to close, so it must not outlive the app.
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { ScrcpyCompanionOverlayManager.shared.stopClipboardSync() }
+            MainActor.assumeIsolated {
+                ScrcpyCompanionOverlayManager.shared.stopClipboardSync()
+                ScrcpyCompanionOverlayManager.shared.stopRecording()
+            }
         }
     }
 
@@ -163,6 +166,67 @@ final class ScrcpyCompanionOverlayManager {
     func stopClipboardSync() {
         clipboardBridge?.stop()
         clipboardBridge = nil
+    }
+
+    // MARK: - Screen recording
+
+    /// Windowless scrcpy writing an MP4 to the Desktop; nil when not recording.
+    @ObservationIgnored private var recorder: Process?
+    private(set) var isRecording = false
+
+    func toggleRecording(workspace: ADBWorkspaceState) {
+        isRecording ? stopRecording() : startRecording(workspace: workspace)
+    }
+
+    func startRecording(workspace: ADBWorkspaceState) {
+        guard let device = Self.activeDevice(in: workspace) else {
+            lastError = String(localized: "Connect and authorize an Android device first.")
+            return
+        }
+        guard let adbPath = workspace.settings.resolvedADBPath,
+              let scrcpyPath = workspace.settings.resolvedScrcpyPath else {
+            lastError = String(localized: "Screen recording needs adb and scrcpy ('brew install scrcpy').")
+            return
+        }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
+        let stamp = formatter.string(from: .now)
+        let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0]
+        let file = desktop.appendingPathComponent("Android \(stamp).mp4")
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: scrcpyPath)
+        var env = ProcessInfo.processInfo.environment
+        env["ADB"] = adbPath
+        process.environment = env
+        // ponytail: video only; scrcpy 5.0.1 never starts recording (and segfaults on stop) when Android 17 audio capture hangs. Add audio back behind a setting if a device needs it.
+        process.arguments = ["-s", device.id, "--no-window", "--no-control", "--no-audio", "--record=\(file.path)"]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        process.terminationHandler = { _ in
+            Task { @MainActor in
+                let manager = ScrcpyCompanionOverlayManager.shared
+                manager.recorder = nil
+                manager.isRecording = false
+                if FileManager.default.fileExists(atPath: file.path) {
+                    NSWorkspace.shared.activateFileViewerSelecting([file])
+                } else {
+                    manager.lastError = String(localized: "The recording could not be saved.")
+                }
+            }
+        }
+        do {
+            try process.run()
+            recorder = process
+            isRecording = true
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    /// SIGINT lets scrcpy finalize the MP4; SIGKILL would leave it unplayable.
+    func stopRecording() {
+        recorder?.interrupt()
     }
 
     static func activeDevice(in workspace: ADBWorkspaceState) -> ADBDevice? {

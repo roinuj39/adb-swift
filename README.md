@@ -8,8 +8,15 @@ Available in English and Spanish, with light and dark mode.
 
 ## Features
 
-- **Menu bar icon**: pick the active device, turn mirroring and clipboard sync on or off,
-  copy a phone screenshot to the Mac clipboard, see errors, and open the main window.
+- **Menu bar icon**: pick the active device, turn mirroring, clipboard sync and screen recording on or off,
+  copy a phone screenshot, install an APK, open the link on your Mac clipboard on the phone,
+  and move a USB device to Wi-Fi in one click.
+- **Install APKs by dropping them** on the main window or on the Dock icon (or with *Open With → Adb Swift* in Finder).
+- **Screen recording**: records the phone screen (video only) to an MP4 on your Desktop and shows it in Finder when you stop.
+- **One-click Wi-Fi**: with the phone plugged in by USB and on the same network, *Connect over Wi-Fi* switches adb to
+  TCP/IP and connects, so you can unplug the cable.
+- **Automation** (in Settings): open at login, notify when a device connects or disconnects,
+  and start mirroring or clipboard sync automatically when a device connects.
 - **One-click mirroring** via `scrcpy`, with a floating control bar docked to the mirroring window
   (back, home, recents, power, volume, notifications, quick settings, screenshot).
   USB and Wi-Fi keep separate quality profiles (resolution, bitrate, FPS, buffering).

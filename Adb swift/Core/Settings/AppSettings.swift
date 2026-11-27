@@ -8,6 +8,21 @@ final class AppSettings {
     private static let customEmulatorPathKey = "adbswift.settings.customEmulatorPath"
     private static let autoRefreshDevicesKey = "adbswift.settings.autoRefreshDevices"
     private static let appearanceKey = "adbswift.settings.appearance"
+    private static let notifyDeviceChangesKey = "adbswift.settings.notifyDeviceChanges"
+    private static let autoStartMirroringKey = "adbswift.settings.autoStartMirroring"
+    private static let autoStartClipboardKey = "adbswift.settings.autoStartClipboard"
+
+    var notifyDeviceChanges: Bool {
+        didSet { UserDefaults.standard.set(notifyDeviceChanges, forKey: Self.notifyDeviceChangesKey) }
+    }
+
+    var autoStartMirroring: Bool {
+        didSet { UserDefaults.standard.set(autoStartMirroring, forKey: Self.autoStartMirroringKey) }
+    }
+
+    var autoStartClipboard: Bool {
+        didSet { UserDefaults.standard.set(autoStartClipboard, forKey: Self.autoStartClipboardKey) }
+    }
 
     enum Appearance: String, CaseIterable, Identifiable {
         case system, light, dark
@@ -60,6 +75,9 @@ final class AppSettings {
         self.customScrcpyPath = defaults.string(forKey: Self.customScrcpyPathKey) ?? ""
         self.customEmulatorPath = defaults.string(forKey: Self.customEmulatorPathKey) ?? ""
         self.appearance = defaults.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .system
+        self.notifyDeviceChanges = defaults.object(forKey: Self.notifyDeviceChangesKey) as? Bool ?? true
+        self.autoStartMirroring = defaults.bool(forKey: Self.autoStartMirroringKey)
+        self.autoStartClipboard = defaults.bool(forKey: Self.autoStartClipboardKey)
         if defaults.object(forKey: Self.autoRefreshDevicesKey) == nil {
             self.autoRefreshDevices = true
         } else {

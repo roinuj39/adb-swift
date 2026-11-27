@@ -31,12 +31,44 @@
         }
       }
     },
+    "%@ is reachable at %@. You can unplug the cable.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ is reachable at %2$@. You can unplug the cable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está disponible en %2$@. Ya puedes desconectar el cable."
+          }
+        }
+      }
+    },
     "%@ launched.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "App %@ iniciada."
+          }
+        }
+      }
+    },
+    "%@ was installed on %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ was installed on %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ se instaló en %2$@."
           }
         }
       }
@@ -343,6 +375,16 @@
         }
       }
     },
+    "APK installed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APK instalado"
+          }
+        }
+      }
+    },
     "APK saved to %@": {
       "localizations": {
         "es": {
@@ -632,6 +674,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copia automáticamente al Mac lo que copies en el teléfono, sin abrir el mirroring. (Mac → teléfono: ⌘V dentro del mirroring.)"
+          }
+        }
+      }
+    },
+    "Automation": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatización"
           }
         }
       }
@@ -1112,6 +1164,16 @@
         }
       }
     },
+    "Connect and authorize an Android device first.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero conecta y autoriza un dispositivo Android."
+          }
+        }
+      }
+    },
     "Connect and authorize an Android device to start mirroring.": {
       "localizations": {
         "es": {
@@ -1132,6 +1194,16 @@
         }
       }
     },
+    "Connect over Wi-Fi": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar por Wi-Fi"
+          }
+        }
+      }
+    },
     "Connect via Wi-Fi or Open AVD…": {
       "localizations": {
         "es": {
@@ -1148,6 +1220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectado"
+          }
+        }
+      }
+    },
+    "Connected over Wi-Fi": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado por Wi-Fi"
           }
         }
       }
@@ -1292,6 +1374,26 @@
         }
       }
     },
+    "Could not change Open at Login: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cambiar Abrir al iniciar sesión: %@"
+          }
+        }
+      }
+    },
+    "Could not connect over Wi-Fi: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar por Wi-Fi: %@"
+          }
+        }
+      }
+    },
     "Could not connect to the device clipboard server.": {
       "localizations": {
         "es": {
@@ -1302,12 +1404,38 @@
         }
       }
     },
+    "Could not install %@: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Could not install %1$@: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo instalar %1$@: %2$@"
+          }
+        }
+      }
+    },
     "Could not locate the APK file path on the device.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "No se localizó la ruta física del archivo APK en el dispositivo."
+          }
+        }
+      }
+    },
+    "Could not open the link on the phone: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir el link en el teléfono: %@"
           }
         }
       }
@@ -1558,6 +1686,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Especificaciones del Dispositivo"
+          }
+        }
+      }
+    },
+    "Device connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo conectado"
+          }
+        }
+      }
+    },
+    "Device disconnected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo desconectado"
           }
         }
       }
@@ -2764,6 +2912,16 @@
         }
       }
     },
+    "Notify When a Device Connects or Disconnects": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar cuando un dispositivo se conecte o desconecte"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "es": {
@@ -2790,6 +2948,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "En tu Android ve a Opciones de desarrollador → Depuración inalámbrica → Vincular dispositivo con código de vinculación."
+          }
+        }
+      }
+    },
+    "Open Copied Link on Phone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir link copiado en el teléfono"
           }
         }
       }
@@ -2830,6 +2998,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abre una app con WebView.setWebContentsDebuggingEnabled(true) o un navegador basado en Chromium en tu dispositivo y pulsa Actualizar."
+          }
+        }
+      }
+    },
+    "Open at Login": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir al iniciar sesión"
           }
         }
       }
@@ -3310,6 +3488,16 @@
         }
       }
     },
+    "Record Screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabar pantalla"
+          }
+        }
+      }
+    },
     "Recovery Mode": {
       "localizations": {
         "es": {
@@ -3699,6 +3887,16 @@
         }
       }
     },
+    "Screen recording needs adb and scrcpy ('brew install scrcpy').": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La grabación de pantalla necesita adb y scrcpy ('brew install scrcpy')."
+          }
+        }
+      }
+    },
     "Screencast": {
       "localizations": {
         "es": {
@@ -3971,6 +4169,16 @@
         }
       }
     },
+    "Start Mirroring When a Device Connects": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar mirroring al conectar un dispositivo"
+          }
+        }
+      }
+    },
     "Starting emulator '%@'…": {
       "localizations": {
         "es": {
@@ -4097,6 +4305,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronizar clipboard"
+          }
+        }
+      }
+    },
+    "Sync Clipboard When a Device Connects": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar clipboard al conectar un dispositivo"
           }
         }
       }
@@ -4263,6 +4481,16 @@
         }
       }
     },
+    "The clipboard does not contain a link.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El portapapeles no contiene un link."
+          }
+        }
+      }
+    },
     "The clipboard server stopped on the device.": {
       "localizations": {
         "es": {
@@ -4325,12 +4553,32 @@
         }
       }
     },
+    "The phone is not on Wi-Fi. Connect it to the same network as this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teléfono no está en Wi-Fi. Conéctalo a la misma red que este Mac."
+          }
+        }
+      }
+    },
     "The received data is not a valid PNG image.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Los datos recibidos no corresponden a una imagen PNG válida."
+          }
+        }
+      }
+    },
+    "The recording could not be saved.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar la grabación."
           }
         }
       }
@@ -4852,6 +5100,16 @@
       }
     },
     "adb not found. Set its path in Settings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró adb. Configura su ruta en Ajustes."
+          }
+        }
+      }
+    },
+    "adb was not found. Set its path in Settings.": {
       "localizations": {
         "es": {
           "stringUnit": {

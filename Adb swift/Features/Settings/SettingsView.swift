@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var workspace: ADBWorkspaceState
+    @State private var launchesAtLogin = QuickActions.launchesAtLogin
 
     var body: some View {
         Form {
@@ -12,6 +13,17 @@ struct SettingsView: View {
                     Text("Dark").tag(AppSettings.Appearance.dark)
                 }
                 .pickerStyle(.segmented)
+            }
+
+            Section("Automation") {
+                Toggle("Open at Login", isOn: $launchesAtLogin)
+                    .onChange(of: launchesAtLogin) { _, enabled in
+                        QuickActions.setLaunchesAtLogin(enabled)
+                        launchesAtLogin = QuickActions.launchesAtLogin
+                    }
+                Toggle("Notify When a Device Connects or Disconnects", isOn: $workspace.settings.notifyDeviceChanges)
+                Toggle("Start Mirroring When a Device Connects", isOn: $workspace.settings.autoStartMirroring)
+                Toggle("Sync Clipboard When a Device Connects", isOn: $workspace.settings.autoStartClipboard)
             }
 
             Section("Android SDK Tools (External Binaries)") {

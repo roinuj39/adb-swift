@@ -7,7 +7,7 @@ struct StatusMenuIcon: View {
     private var manager: ScrcpyCompanionOverlayManager { .shared }
 
     var body: some View {
-        Image(systemName: manager.isMirroring || manager.isClipboardSyncing ? "iphone.radiowaves.left.and.right" : "iphone")
+        Image(systemName: manager.isRecording ? "record.circle" : manager.isMirroring || manager.isClipboardSyncing ? "iphone.radiowaves.left.and.right" : "iphone")
             .task {
                 // Window may never open (or be closed); the menu still needs live devices.
                 workspace.settings.applyAppearance()
@@ -47,8 +47,22 @@ struct StatusMenu: View {
             set: { _ in manager.toggleClipboardSync(workspace: workspace) }
         ))
 
+        Toggle("Record Screen", isOn: Binding(
+            get: { manager.isRecording },
+            set: { _ in manager.toggleRecording(workspace: workspace) }
+        ))
+
+        Divider()
+
         Button("Copy Screenshot", action: copyScreenshot)
             .disabled(ready.isEmpty)
+        Button("Install APK…") { QuickActions.promptInstallAPK(workspace: workspace) }
+            .disabled(ready.isEmpty)
+        Button("Open Copied Link on Phone") { QuickActions.openCopiedLinkOnPhone(workspace: workspace) }
+            .disabled(ready.isEmpty)
+        if QuickActions.wifiCandidate(workspace) != nil {
+            Button("Connect over Wi-Fi") { QuickActions.connectOverWiFi(workspace: workspace) }
+        }
 
         if let error = manager.lastError {
             Divider()

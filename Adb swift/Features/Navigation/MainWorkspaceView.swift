@@ -13,6 +13,11 @@ struct MainWorkspaceView: View {
         } detail: {
             detailContent
         }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard urls.contains(where: QuickActions.isAPK) else { return false }
+            QuickActions.installAPKs(urls, workspace: workspace)
+            return true
+        }
         .navigationTitle(workspace.selectedPanel.title)
         .navigationSubtitle(navigationSubtitleText)
         .toolbar {

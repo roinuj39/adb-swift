@@ -18,6 +18,10 @@ final class ADBWorkspaceState {
 
     private var monitorTask: Task<Void, Never>?
 
+    /// Called with ready devices that appeared/disappeared; isInitial is true for the first device list.
+    @ObservationIgnored var onReadyDevicesChanged: ((_ added: [ADBDevice], _ removed: [ADBDevice], _ isInitial: Bool) -> Void)?
+    @ObservationIgnored private var hasLoadedDevices = false
+
     var selectedDevice: ADBDevice? {
         guard let selectedDeviceID else { return nil }
         return devices.first(where: { $0.id == selectedDeviceID })
@@ -93,9 +97,17 @@ final class ADBWorkspaceState {
     }
 
     private func updateDevicesList(_ newDevices: [ADBDevice]) {
+        let oldReady = devices.filter { $0.state.isReady }
+        let newReady = newDevices.filter { $0.state.isReady }
         if devices != newDevices {
             devices = newDevices
         }
+        let added = newReady.filter { device in !oldReady.contains { $0.id == device.id } }
+        let removed = oldReady.filter { device in !newReady.contains { $0.id == device.id } }
+        if !added.isEmpty || !removed.isEmpty {
+            onReadyDevicesChanged?(added, removed, !hasLoadedDevices)
+        }
+        hasLoadedDevices = true
 
         // Preserve current selection if still connected; otherwise auto-select the first ready device (or first attached device)
         if let currentID = selectedDeviceID, newDevices.contains(where: { $0.id == currentID }) {

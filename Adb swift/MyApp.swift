@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct MyApp: App {
-    @State private var workspace = ADBWorkspaceState()
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
+    private var workspace: ADBWorkspaceState { appDelegate.workspace }
 
     var body: some Scene {
         Window("Adb Swift", id: "main") {
