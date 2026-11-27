@@ -28,7 +28,7 @@ struct ShellPanelView: View {
 
     private var topSnippetsBar: some View {
         HStack(spacing: 8) {
-            Label("Atajos:", systemImage: "bolt.fill")
+            Label("Shortcuts:", systemImage: "bolt.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 
@@ -44,7 +44,7 @@ struct ShellPanelView: View {
             Button {
                 history.removeAll()
             } label: {
-                Label("Limpiar Terminal", systemImage: "trash")
+                Label("Clear Terminal", systemImage: "trash")
             }
             .controlSize(.small)
             .disabled(history.isEmpty)
@@ -72,10 +72,10 @@ struct ShellPanelView: View {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     if history.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("ADB Shell Interactivo — \(device.displayName) (\(device.id))")
+                            Text("Interactive ADB Shell — \(device.displayName) (\(device.id))")
                                 .font(.system(.subheadline, design: .monospaced).bold())
                                 .foregroundStyle(.green)
-                            Text("Escribe cualquier comando de Android/Linux (ej. 'ls -la /sdcard', 'cd /data/local/tmp', 'dumpsys activity') y presiona Enter.")
+                            Text("Type any Android/Linux command (e.g. 'ls -la /sdcard', 'cd /data/local/tmp', 'dumpsys activity') and press Return.")
                                 .font(.system(.caption, design: .monospaced))
                                 .foregroundStyle(.secondary)
                         }
@@ -98,7 +98,7 @@ struct ShellPanelView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .foregroundStyle(.secondary)
-                                .help("Copiar salida")
+                                .help("Copy Output")
                             }
 
                             if !entry.output.isEmpty {
@@ -136,7 +136,7 @@ struct ShellPanelView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
 
-            TextField("Escribe un comando shell…", text: $commandInput)
+            TextField("Type a shell command…", text: $commandInput)
                 .font(.system(.body, design: .monospaced))
                 .textFieldStyle(.plain)
                 .focused($isInputFocused)
@@ -149,7 +149,7 @@ struct ShellPanelView: View {
                     .controlSize(.small)
             }
 
-            Button("Ejecutar") {
+            Button("Run") {
                 Task { await executeCurrentCommand() }
             }
             .buttonStyle(.borderedProminent)

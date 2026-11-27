@@ -29,7 +29,7 @@ nonisolated struct UILayoutNode: Identifiable, Hashable, Sendable {
     }
 
     var displayTitle: String {
-        var title = shortClassName.isEmpty ? "Node" : shortClassName
+        var title = shortClassName.isEmpty ? String(localized: "Node") : shortClassName
         if !resourceId.isEmpty {
             let shortId = resourceId.components(separatedBy: "/").last ?? resourceId
             title += " (#\(shortId))"

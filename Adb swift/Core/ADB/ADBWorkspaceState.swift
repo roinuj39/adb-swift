@@ -112,12 +112,12 @@ final class ADBWorkspaceState {
     func restartADBServer() async {
         guard let adbPath = settings.resolvedADBPath else { return }
         isRefreshing = true
-        statusBannerMessage = "Reiniciando servidor ADB…"
+        statusBannerMessage = String(localized: "Restarting ADB server…")
         defer { isRefreshing = false }
 
         do {
             try await client.restartServer(adbPath: adbPath)
-            statusBannerMessage = "Servidor ADB reiniciado correctamente."
+            statusBannerMessage = String(localized: "ADB server restarted successfully.")
             await refreshEnvironmentAndDevices()
         } catch {
             lastErrorMessage = error.localizedDescription
@@ -166,9 +166,9 @@ final class ADBWorkspaceState {
 
     func launchEmulator(name: String, wipeData: Bool = false) throws {
         guard let emulatorPath = settings.resolvedEmulatorPath else {
-            throw ADBError.processLaunchFailed(reason: "No se encontró el binario 'emulator' del Android SDK.")
+            throw ADBError.processLaunchFailed(reason: String(localized: "The 'emulator' binary from the Android SDK was not found."))
         }
         try client.launchAVD(name: name, wipeData: wipeData, emulatorPath: emulatorPath)
-        statusBannerMessage = "Iniciando emulador '\(name)'…"
+        statusBannerMessage = String(localized: "Starting emulator '\(name)'…")
     }
 }

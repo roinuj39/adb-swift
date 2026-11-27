@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Observation
 
 @Observable
@@ -7,6 +7,28 @@ final class AppSettings {
     private static let customScrcpyPathKey = "adbswift.settings.customScrcpyPath"
     private static let customEmulatorPathKey = "adbswift.settings.customEmulatorPath"
     private static let autoRefreshDevicesKey = "adbswift.settings.autoRefreshDevices"
+    private static let appearanceKey = "adbswift.settings.appearance"
+
+    enum Appearance: String, CaseIterable, Identifiable {
+        case system, light, dark
+        var id: Self { self }
+    }
+
+    var appearance: Appearance {
+        didSet {
+            UserDefaults.standard.set(appearance.rawValue, forKey: Self.appearanceKey)
+            applyAppearance()
+        }
+    }
+
+    /// nil follows the system; set on NSApp so the mirroring panel and menus follow too.
+    @MainActor func applyAppearance() {
+        switch appearance {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
+    }
 
     var customADBPath: String {
         didSet {
@@ -37,6 +59,7 @@ final class AppSettings {
         self.customADBPath = defaults.string(forKey: Self.customADBPathKey) ?? ""
         self.customScrcpyPath = defaults.string(forKey: Self.customScrcpyPathKey) ?? ""
         self.customEmulatorPath = defaults.string(forKey: Self.customEmulatorPathKey) ?? ""
+        self.appearance = defaults.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .system
         if defaults.object(forKey: Self.autoRefreshDevicesKey) == nil {
             self.autoRefreshDevices = true
         } else {

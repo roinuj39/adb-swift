@@ -42,7 +42,7 @@ final class ClipboardBridge {
                 .deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("share/scrcpy/scrcpy-server").path
             guard FileManager.default.fileExists(atPath: jar) else {
-                throw BridgeError("No se encontró scrcpy-server junto a scrcpy (\(jar)).")
+                throw BridgeError(String(localized: "scrcpy-server not found next to scrcpy (\(jar))."))
             }
 
             let scid = String(format: "%08x", UInt32.random(in: 1...0x7fff_ffff))
@@ -53,7 +53,7 @@ final class ClipboardBridge {
                 deviceSerial: serial
             )
             guard let port = Int(portText.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-                throw BridgeError("adb forward no devolvió un puerto.")
+                throw BridgeError(String(localized: "adb forward did not return a port."))
             }
             forwardPort = port
             guard !isStopped else { return cleanUp() }
@@ -69,7 +69,7 @@ final class ClipboardBridge {
             finish(reason: (error as? BridgeError)?.message ?? error.localizedDescription)
             return
         }
-        finish(reason: "El dispositivo cerró la conexión del clipboard.")
+        finish(reason: String(localized: "The device closed the clipboard connection."))
     }
 
     func stop() {
@@ -92,7 +92,7 @@ final class ClipboardBridge {
         process.standardError = FileHandle.nullDevice
         process.terminationHandler = { [weak self] _ in
             guard let self else { return }
-            Task { @MainActor in self.finish(reason: "El servidor de clipboard se detuvo en el dispositivo.") }
+            Task { @MainActor in self.finish(reason: String(localized: "The clipboard server stopped on the device.")) }
         }
         try process.run()
         serverProcess = process
@@ -112,7 +112,7 @@ final class ClipboardBridge {
             connection.cancel()
             try await Task.sleep(for: .milliseconds(100))
         }
-        throw BridgeError("No se pudo conectar con el servidor de clipboard del dispositivo.")
+        throw BridgeError(String(localized: "Could not connect to the device clipboard server."))
     }
 
     private func readDeviceMessages(_ connection: NWConnection) async throws {
@@ -127,7 +127,7 @@ final class ClipboardBridge {
                 _ = try await Self.receive(connection, count: 8)
             default:
                 // UHID output is never requested; anything else means the stream is out of sync.
-                throw BridgeError("Mensaje desconocido del dispositivo (\(type)).")
+                throw BridgeError(String(localized: "Unknown message from the device (\(type))."))
             }
         }
     }
@@ -217,7 +217,7 @@ final class ClipboardBridge {
         let firstLine = String(decoding: output.stdout, as: UTF8.self).split(separator: "\n").first ?? ""
         let parts = firstLine.split(separator: " ")
         guard parts.count >= 2, parts[0] == "scrcpy" else {
-            throw BridgeError("No se pudo leer la versión de scrcpy.")
+            throw BridgeError(String(localized: "Could not read the scrcpy version."))
         }
         return String(parts[1])
     }
@@ -230,7 +230,7 @@ final class ClipboardBridge {
                 } else if let data, data.count == count {
                     continuation.resume(returning: data)
                 } else {
-                    continuation.resume(throwing: BridgeError("Conexión cerrada por el dispositivo."))
+                    continuation.resume(throwing: BridgeError(String(localized: "Connection closed by the device.")))
                 }
             }
         }

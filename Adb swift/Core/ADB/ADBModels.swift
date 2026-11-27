@@ -18,15 +18,15 @@ nonisolated struct ADBDevice: Identifiable, Hashable, Sendable {
 
         var displayTitle: String {
             switch self {
-            case .device: return "Conectado"
-            case .unauthorized: return "No autorizado (Aceptar USB Debugging)"
-            case .offline: return "Desconectado (Offline)"
+            case .device: return String(localized: "Connected")
+            case .unauthorized: return String(localized: "Unauthorized (Accept USB Debugging)")
+            case .offline: return String(localized: "Disconnected (Offline)")
             case .bootloader: return "Bootloader"
             case .recovery: return "Recovery"
             case .sideload: return "Sideload"
-            case .authorizing: return "Autorizando…"
-            case .connecting: return "Conectando…"
-            case .unknown: return "Desconocido"
+            case .authorizing: return String(localized: "Authorizing…")
+            case .connecting: return String(localized: "Connecting…")
+            case .unknown: return String(localized: "Unknown")
             }
         }
 

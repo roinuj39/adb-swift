@@ -4,7 +4,7 @@ A native macOS app for working with Android devices over ADB, written in SwiftUI
 It wraps `adb`, `scrcpy` and the Android emulator in a single window, and adds a menu bar icon
 for the things you do all day: phone mirroring and clipboard sync.
 
-> The UI is currently in Spanish.
+Available in English and Spanish, with light and dark mode.
 
 ## Features
 
@@ -28,6 +28,27 @@ for the things you do all day: phone mirroring and clipboard sync.
 - **Layout Inspector**: view hierarchy from `uiautomator dump`, highlighted on a screenshot, with tap simulation.
 - **Screenshot**, **WebView** debugging sockets, and **Bugreport** quick diagnostics or full `.zip` reports.
 
+## Language and appearance
+
+- **Language**: the app follows your macOS language (English or Spanish; any other language falls back to English).
+  To use a different language for this app only, open **System Settings → General → Language & Region → Applications**,
+  add **Adb Swift** and pick a language, then relaunch the app.
+- **Appearance**: follows the system light or dark mode by default. To force one, open **Settings** (`⌘,`)
+  and pick **System**, **Light** or **Dark**.
+
+## Install from a release
+
+1. Download `Adb-Swift.zip` from the [latest release](https://github.com/roinuj39/adb-swift/releases/latest) and unzip it.
+2. Move `Adb swift.app` to `/Applications`.
+3. The app is not notarized, so macOS blocks the first launch. Either right-click the app, choose **Open** and confirm,
+   or remove the quarantine flag:
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Adb swift.app"
+   ```
+
+4. Install `adb` and `scrcpy` as described in [Requirements](#requirements).
+
 ## Requirements
 
 - macOS 27 or later
@@ -50,7 +71,7 @@ for the things you do all day: phone mirroring and clipboard sync.
 The app looks for the tools in `$ANDROID_HOME`, `$ANDROID_SDK_ROOT`, `~/Library/Android/sdk`,
 `/opt/homebrew/bin` and `/usr/local/bin`. If yours live elsewhere, set the paths in **Settings** (`⌘,`).
 
-## Build and install
+## Build from source
 
 1. Clone the repository:
 

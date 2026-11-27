@@ -12,18 +12,18 @@ struct MyApp: App {
         .defaultSize(width: 1180, height: 760)
         .commands {
             CommandMenu("Mirroring") {
-                Button("Iniciar / Detener Mirroring") {
+                Button("Start / Stop Mirroring") {
                     ScrcpyCompanionOverlayManager.shared.toggleMirroring(workspace: workspace)
                 }
                 .keyboardShortcut("m", modifiers: [.command, .shift])
 
-                Button("Reiniciar con ajustes actuales") {
+                Button("Restart with Current Settings") {
                     ScrcpyCompanionOverlayManager.shared.restartMirroring()
                 }
 
                 Divider()
 
-                Button("Activar / Desactivar sincronización de clipboard") {
+                Button("Toggle Clipboard Sync") {
                     ScrcpyCompanionOverlayManager.shared.toggleClipboardSync(workspace: workspace)
                 }
                 .keyboardShortcut("c", modifiers: [.command, .shift])

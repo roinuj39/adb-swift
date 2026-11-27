@@ -56,7 +56,7 @@ struct ProcessesPanelView: View {
                 }
                 .width(min: 60, ideal: 75, max: 95)
 
-                TableColumn("Proceso / Paquete", value: \.name) { proc in
+                TableColumn("Process / Package", value: \.name) { proc in
                     HStack(spacing: 8) {
                         Image(systemName: proc.name.contains(".") ? "app.badge.checkmark" : "gearshape")
                             .foregroundStyle(proc.name.contains(".") ? Color.accentColor : Color.secondary)
@@ -66,7 +66,7 @@ struct ProcessesPanelView: View {
                     }
                 }
 
-                TableColumn("Usuario", value: \.user) { proc in
+                TableColumn("User", value: \.user) { proc in
                     Text(proc.user)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
@@ -87,7 +87,7 @@ struct ProcessesPanelView: View {
                 }
                 .width(min: 70, ideal: 85, max: 100)
 
-                TableColumn("Memoria RSS", value: \.rssKB) { proc in
+                TableColumn("RSS Memory", value: \.rssKB) { proc in
                     Text(ByteCountFormatter.string(fromByteCount: proc.rssBytes, countStyle: .memory))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
@@ -96,10 +96,10 @@ struct ProcessesPanelView: View {
             }
             .contextMenu(forSelectionType: ADBProcessItem.ID.self) { selectedIDs in
                 if let firstID = selectedIDs.first, let proc = processes.first(where: { $0.id == firstID }) {
-                    Button("Terminar proceso (kill / force-stop)", role: .destructive) {
+                    Button("Terminate Process (kill / force-stop)", role: .destructive) {
                         Task { await killProcess(proc) }
                     }
-                    Button("Copiar nombre de proceso") {
+                    Button("Copy Process Name") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(proc.name, forType: .string)
                     }
@@ -120,14 +120,14 @@ struct ProcessesPanelView: View {
     private var topControlBar: some View {
         HStack(spacing: 12) {
             Toggle(isOn: $autoRefresh) {
-                Label("Auto-actualizar (3s)", systemImage: "waveform.path.ecg")
+                Label("Auto-Refresh (3s)", systemImage: "waveform.path.ecg")
             }
             .toggleStyle(.button)
 
             Button {
                 Task { await loadProcesses() }
             } label: {
-                Label("Actualizar", systemImage: "arrow.clockwise")
+                Label("Refresh", systemImage: "arrow.clockwise")
             }
             .disabled(isLoading)
 
@@ -138,7 +138,7 @@ struct ProcessesPanelView: View {
                 Button(role: .destructive) {
                     Task { await killProcess(proc) }
                 } label: {
-                    Label("Matar Proceso (\(proc.pid))", systemImage: "xmark.octagon.fill")
+                    Label("Kill Process (\(proc.pid))", systemImage: "xmark.octagon.fill")
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
@@ -152,11 +152,11 @@ struct ProcessesPanelView: View {
 
             Spacer()
 
-            Text("\(filteredProcesses.count) procesos")
+            Text("\(filteredProcesses.count) processes")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
 
-            TextField("Filtrar por nombre, usuario o PID…", text: $searchText)
+            TextField("Filter by name, user, or PID…", text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 230)
         }
@@ -187,7 +187,7 @@ struct ProcessesPanelView: View {
             adbPath: adbPath,
             deviceSerial: device.id
         )
-        statusMessage = "Señal de cierre enviada a \(proc.name) (PID \(proc.pid))"
+        statusMessage = String(localized: "Termination signal sent to \(proc.name) (PID \(proc.pid))")
         await loadProcesses()
     }
 }

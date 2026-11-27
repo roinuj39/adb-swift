@@ -50,18 +50,18 @@ struct LayoutPanelView: View {
                 VStack(spacing: 12) {
                     ProgressView()
                         .controlSize(.large)
-                    Text("Capturando jerarquía XML de UIAutomator y pantalla…")
+                    Text("Capturing UIAutomator XML hierarchy and screen…")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if rootNodes.isEmpty {
                 ContentUnavailableView {
-                    Label("Inspector de Layout UI", systemImage: "square.stack.3d.up")
+                    Label("UI Layout Inspector", systemImage: "square.stack.3d.up")
                 } description: {
-                    Text("Captura el árbol de vistas actual de la pantalla junto con sus límites y atributos.")
+                    Text("Capture the current view tree of the screen along with its bounds and attributes.")
                 } actions: {
-                    Button("Capturar Layout Ahora") {
+                    Button("Capture Layout Now") {
                         Task { await captureLayout() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -94,18 +94,18 @@ struct LayoutPanelView: View {
             Button {
                 Task { await captureLayout() }
             } label: {
-                Label("Actualizar Jerarquía", systemImage: "arrow.clockwise")
+                Label("Refresh Hierarchy", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.borderedProminent)
             .disabled(isLoading)
 
-            Text("\(allFlatNodes.count) nodos UI")
+            Text("\(allFlatNodes.count) UI nodes")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
 
             Spacer()
 
-            TextField("Buscar por id, texto o clase…", text: $searchText)
+            TextField("Search by id, text, or class…", text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 240)
         }
@@ -118,7 +118,7 @@ struct LayoutPanelView: View {
 
     private var interactivePreviewPane: some View {
         VStack(spacing: 8) {
-            Text("Haz clic sobre un elemento para inspeccionarlo")
+            Text("Click an element to inspect it")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
@@ -164,7 +164,7 @@ struct LayoutPanelView: View {
                     }
                     .frame(width: geo.size.width, height: geo.size.height)
                 } else {
-                    ContentUnavailableView("Sin imagen", systemImage: "photo")
+                    ContentUnavailableView("No Image", systemImage: "photo")
                 }
             }
         }
@@ -224,7 +224,7 @@ struct LayoutPanelView: View {
                             Button {
                                 Task { await tapNodeOnDevice(rect: rect) }
                             } label: {
-                                Label("Simular Tap en Dispositivo", systemImage: "hand.tap.fill")
+                                Label("Simulate Tap on Device", systemImage: "hand.tap.fill")
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.borderedProminent)
@@ -244,7 +244,7 @@ struct LayoutPanelView: View {
 
                         Divider()
 
-                        Text("Estados Booleanos")
+                        Text("Boolean States")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
 
@@ -264,9 +264,9 @@ struct LayoutPanelView: View {
                 }
             } else {
                 ContentUnavailableView(
-                    "Selecciona un Nodo",
+                    "Select a Node",
                     systemImage: "cursorarrow.click",
-                    description: Text("Elige un nodo en el árbol o haz clic directamente sobre la captura de pantalla.")
+                    description: Text("Choose a node in the tree or click directly on the screenshot.")
                 )
             }
         }

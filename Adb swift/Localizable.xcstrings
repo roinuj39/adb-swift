@@ -1,0 +1,4889 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "$ %@": {
+      "shouldTranslate": false
+    },
+    "%@ (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@ (exit code %d)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (exit code %2$d)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (código %d)"
+          }
+        }
+      }
+    },
+    "%@ launched.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App %@ iniciada."
+          }
+        }
+      }
+    },
+    "%@ was stopped.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proceso de %@ detenido."
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@ • %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ • %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@ • %lld cores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ • %2$lld cores"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ • %lld núcleos"
+          }
+        }
+      }
+    },
+    "%@:%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@:%2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@:%@ $": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@:%2$@ $"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld FPS": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld FPS"
+          }
+        }
+      }
+    },
+    "%lld UI nodes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos UI"
+          }
+        }
+      }
+    },
+    "%lld lines": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld líneas"
+          }
+        }
+      }
+    },
+    "%lld processes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld procesos"
+          }
+        }
+      }
+    },
+    "%lld requested": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld solicitados"
+          }
+        }
+      }
+    },
+    "%lld sockets found": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sockets detectados"
+          }
+        }
+      }
+    },
+    "%lld × %lld px • %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld × %2$lld px • %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld × %lld px • %@"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "shouldTranslate": false
+    },
+    "'adb' was not found in the standard system paths.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró 'adb' en las rutas estándar del sistema."
+          }
+        }
+      }
+    },
+    "'emulator' binary not detected (optional for AVD Manager)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Binario 'emulator' no detectado (opcional para AVD Manager)"
+          }
+        }
+      }
+    },
+    "'scrcpy' binary not detected (optional for Screencast)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Binario 'scrcpy' no detectado (opcional para Screencast)"
+          }
+        }
+      }
+    },
+    "(Empty file)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Archivo vacío)"
+          }
+        }
+      }
+    },
+    "-": {
+      "shouldTranslate": false
+    },
+    "/ (Root)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ (Raíz)"
+          }
+        }
+      }
+    },
+    "/data": {
+      "shouldTranslate": false
+    },
+    "/data/local/tmp": {
+      "shouldTranslate": false
+    },
+    "/sdcard (Storage)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/sdcard (Almacenamiento)"
+          }
+        }
+      }
+    },
+    "/sdcard/DCIM": {
+      "shouldTranslate": false
+    },
+    "/sdcard/Download": {
+      "shouldTranslate": false
+    },
+    "/system": {
+      "shouldTranslate": false
+    },
+    "100 ms": {
+      "shouldTranslate": false
+    },
+    "1024 px": {
+      "shouldTranslate": false
+    },
+    "120 FPS": {
+      "shouldTranslate": false
+    },
+    "1280 px": {
+      "shouldTranslate": false
+    },
+    "16 Mbps": {
+      "shouldTranslate": false
+    },
+    "1920 px": {
+      "shouldTranslate": false
+    },
+    "200 ms": {
+      "shouldTranslate": false
+    },
+    "24 Mbps": {
+      "shouldTranslate": false
+    },
+    "30 FPS": {
+      "shouldTranslate": false
+    },
+    "4 Mbps": {
+      "shouldTranslate": false
+    },
+    "50 ms": {
+      "shouldTranslate": false
+    },
+    "60 FPS": {
+      "shouldTranslate": false
+    },
+    "8 Mbps": {
+      "shouldTranslate": false
+    },
+    "@%@": {
+      "shouldTranslate": false
+    },
+    "ADB Binary Not Found": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el binario ADB"
+          }
+        }
+      }
+    },
+    "ADB server restarted successfully.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor ADB reiniciado correctamente."
+          }
+        }
+      }
+    },
+    "APK Path": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta APK"
+          }
+        }
+      }
+    },
+    "APK saved to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APK guardado en %@"
+          }
+        }
+      }
+    },
+    "Active RAM": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria RAM Activa"
+          }
+        }
+      }
+    },
+    "Active Rules (%lld)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reglas Activas (%lld)"
+          }
+        }
+      }
+    },
+    "Active: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo: %@"
+          }
+        }
+      }
+    },
+    "Activity Stack (dumpsys activity)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pila de actividades (dumpsys activity)"
+          }
+        }
+      }
+    },
+    "Adb Swift": {
+      "shouldTranslate": false
+    },
+    "Adb Swift Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes de Adb Swift"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
+          }
+        }
+      }
+    },
+    "Advanced scrcpy Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes Avanzados de scrcpy"
+          }
+        }
+      }
+    },
+    "All (System)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas (Sistema)"
+          }
+        }
+      }
+    },
+    "All forwards were deleted.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las redirecciones fueron eliminadas."
+          }
+        }
+      }
+    },
+    "Always on Top": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre visible"
+          }
+        }
+      }
+    },
+    "Android 11+ Pairing (adb pair)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejamiento Android 11+ (adb pair)"
+          }
+        }
+      }
+    },
+    "Android Emulators (AVD Manager)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emuladores Android (AVD Manager)"
+          }
+        }
+      }
+    },
+    "Android SDK Tools (External Binaries)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herramientas del SDK de Android (Binarios Externos)"
+          }
+        }
+      }
+    },
+    "Android Version": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión de Android"
+          }
+        }
+      }
+    },
+    "Anti-Stutter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anti-tirones"
+          }
+        }
+      }
+    },
+    "App disabled.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App inhabilitada."
+          }
+        }
+      }
+    },
+    "App enabled.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App habilitada."
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia"
+          }
+        }
+      }
+    },
+    "Application": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicación"
+          }
+        }
+      }
+    },
+    "Applications": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicaciones"
+          }
+        }
+      }
+    },
+    "Apply and Restart": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar y reiniciar"
+          }
+        }
+      }
+    },
+    "Apps": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        }
+      }
+    },
+    "Associated PID: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PID asociado: %@"
+          }
+        }
+      }
+    },
+    "Audio, Media & Brightness": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio, Multimedia y Brillo"
+          }
+        }
+      }
+    },
+    "Authorizing…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorizando…"
+          }
+        }
+      }
+    },
+    "Auto-Refresh (3s)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización automática (3 s)"
+          }
+        }
+      }
+    },
+    "Auto-scroll": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desplazamiento automático"
+          }
+        }
+      }
+    },
+    "Automatically copies to your Mac whatever you copy on the phone, without opening mirroring. (Mac → phone: ⌘V inside mirroring.)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia automáticamente al Mac lo que copies en el teléfono, sin abrir el mirroring. (Mac → teléfono: ⌘V dentro del mirroring.)"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
+          }
+        }
+      }
+    },
+    "Battery": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batería"
+          }
+        }
+      }
+    },
+    "Battery Temperature": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura Batería"
+          }
+        }
+      }
+    },
+    "Battery and Power Status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de Batería y Energía"
+          }
+        }
+      }
+    },
+    "Bitrate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitrate"
+          }
+        }
+      }
+    },
+    "Boolean States": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estados Booleanos"
+          }
+        }
+      }
+    },
+    "Bootloader Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo Bootloader"
+          }
+        }
+      }
+    },
+    "Brand / Manufacturer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca / Fabricante"
+          }
+        }
+      }
+    },
+    "Brightness +": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillo +"
+          }
+        }
+      }
+    },
+    "Brightness -": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillo -"
+          }
+        }
+      }
+    },
+    "Bugreport": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugreport"
+          }
+        }
+      }
+    },
+    "Bugreport saved to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugreport guardado en %@"
+          }
+        }
+      }
+    },
+    "Built-in interactive screen mirroring and high-speed scrcpy launcher.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espejo de pantalla interactivo integrado y lanzador de alta velocidad scrcpy."
+          }
+        }
+      }
+    },
+    "CPU %": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %%"
+          }
+        }
+      }
+    },
+    "CPU Architecture": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquitectura CPU"
+          }
+        }
+      }
+    },
+    "CPU Usage": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uso de CPU"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Capture": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        }
+      }
+    },
+    "Capture Layout Now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturar Layout Ahora"
+          }
+        }
+      }
+    },
+    "Capture Now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturar Ahora"
+          }
+        }
+      }
+    },
+    "Capture the current view tree of the screen along with its bounds and attributes.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captura el árbol de vistas actual de la pantalla junto con sus límites y atributos."
+          }
+        }
+      }
+    },
+    "Capturing UIAutomator XML hierarchy and screen…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturando jerarquía XML de UIAutomator y pantalla…"
+          }
+        }
+      }
+    },
+    "Capturing screen from %@…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturando pantalla desde %@…"
+          }
+        }
+      }
+    },
+    "Capturing…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturando…"
+          }
+        }
+      }
+    },
+    "Charging": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando"
+          }
+        }
+      }
+    },
+    "Check Again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a comprobar"
+          }
+        }
+      }
+    },
+    "Check the screen of your device **%@** (%@) and accept the **“Allow USB debugging?”** dialog.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Check the screen of your device **%1$@** (%2$@) and accept the **“Allow USB debugging?”** dialog."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la pantalla de tu dispositivo **%@** (%@) y acepta el diálogo **\"¿Permitir depuración por USB?\"**."
+          }
+        }
+      }
+    },
+    "Choose a node in the tree or click directly on the screenshot.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un nodo en el árbol o haz clic directamente sobre la captura de pantalla."
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar"
+          }
+        }
+      }
+    },
+    "Clear App Data": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar datos de app"
+          }
+        }
+      }
+    },
+    "Clear Terminal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar terminal"
+          }
+        }
+      }
+    },
+    "Clear the Logcat buffer (adb logcat -c)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar buffer de Logcat (adb logcat -c)"
+          }
+        }
+      }
+    },
+    "Click an element to inspect it": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic sobre un elemento para inspeccionarlo"
+          }
+        }
+      }
+    },
+    "Click any card to copy its value to the clipboard.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en cualquier tarjeta para copiar su valor al portapapeles."
+          }
+        }
+      }
+    },
+    "Click the screen to send taps in real time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic sobre la pantalla para enviar Toques (Tap) en tiempo real"
+          }
+        }
+      }
+    },
+    "Clipboard sync requires adb and scrcpy ('brew install scrcpy').": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sincronización del clipboard necesita adb y scrcpy ('brew install scrcpy')."
+          }
+        }
+      }
+    },
+    "Clipboard sync stopped: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización del clipboard detenida: %@"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "Close Bar": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar Barra"
+          }
+        }
+      }
+    },
+    "Code (6 digits)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código (6 dígitos)"
+          }
+        }
+      }
+    },
+    "Collapse": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraer"
+          }
+        }
+      }
+    },
+    "Collecting system diagnostics from %@…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recopilando diagnóstico del sistema desde %@…"
+          }
+        }
+      }
+    },
+    "Configure ADB, Emulator, and Scrcpy paths": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar rutas de ADB, Emulator y Scrcpy"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        }
+      }
+    },
+    "Connect an Android Device": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta un dispositivo Android"
+          }
+        }
+      }
+    },
+    "Connect an Android device via USB or Wi-Fi": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta un Android por USB o Wi-Fi"
+          }
+        }
+      }
+    },
+    "Connect an Android phone via USB with USB debugging enabled, or use the wireless connection below.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta un teléfono Android por USB con Depuración USB activa o usa la conexión inalámbrica abajo."
+          }
+        }
+      }
+    },
+    "Connect and authorize an Android device to start mirroring.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta y autoriza un dispositivo Android para iniciar el mirroring."
+          }
+        }
+      }
+    },
+    "Connect and authorize an Android device to sync the clipboard.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta y autoriza un dispositivo Android para sincronizar el clipboard."
+          }
+        }
+      }
+    },
+    "Connect via Wi-Fi or Open AVD…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar por Wi-Fi o abrir AVD…"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        }
+      }
+    },
+    "Connecting…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando…"
+          }
+        }
+      }
+    },
+    "Connection closed by the device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión cerrada por el dispositivo."
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiado"
+          }
+        }
+      }
+    },
+    "Copied to clipboard": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiada al portapapeles"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
+          }
+        }
+      }
+    },
+    "Copy Line": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar línea"
+          }
+        }
+      }
+    },
+    "Copy Message Only": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar solo mensaje"
+          }
+        }
+      }
+    },
+    "Copy Output": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar salida"
+          }
+        }
+      }
+    },
+    "Copy Package Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar nombre de paquete"
+          }
+        }
+      }
+    },
+    "Copy Path": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar ruta"
+          }
+        }
+      }
+    },
+    "Copy Process Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar nombre de proceso"
+          }
+        }
+      }
+    },
+    "Copy Screenshot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar captura de pantalla"
+          }
+        }
+      }
+    },
+    "Copy Section": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar Sección"
+          }
+        }
+      }
+    },
+    "Copy chrome://inspect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar chrome://inspect"
+          }
+        }
+      }
+    },
+    "Could not connect to the device clipboard server.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con el servidor de clipboard del dispositivo."
+          }
+        }
+      }
+    },
+    "Could not locate the APK file path on the device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se localizó la ruta física del archivo APK en el dispositivo."
+          }
+        }
+      }
+    },
+    "Could not read the scrcpy version.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la versión de scrcpy."
+          }
+        }
+      }
+    },
+    "Could not start the process: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar el proceso: %@"
+          }
+        }
+      }
+    },
+    "Could not take screenshot: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo tomar la captura: %@"
+          }
+        }
+      }
+    },
+    "Crashes & Fatal Logs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crashes y logs fatales"
+          }
+        }
+      }
+    },
+    "Create": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear"
+          }
+        }
+      }
+    },
+    "Custom adb path (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta personalizada de adb (opcional)"
+          }
+        }
+      }
+    },
+    "Custom emulator path (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta personalizada de emulator (opcional)"
+          }
+        }
+      }
+    },
+    "Custom scrcpy path (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta personalizada de scrcpy (opcional)"
+          }
+        }
+      }
+    },
+    "D-Pad and Swipe Gestures": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D-Pad y Gestos Swipe"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oscuro"
+          }
+        }
+      }
+    },
+    "Data Path": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta de datos"
+          }
+        }
+      }
+    },
+    "Data cleared: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos limpiados: %@"
+          }
+        }
+      }
+    },
+    "Date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar"
+          }
+        }
+      }
+    },
+    "Delete All": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todas"
+          }
+        }
+      }
+    },
+    "Delete rule": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar regla"
+          }
+        }
+      }
+    },
+    "Density (DPI)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densidad (DPI)"
+          }
+        }
+      }
+    },
+    "Detect and inspect WebViews and active DevTools sockets on the device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detección e inspección de WebViews y sockets DevTools activos en el dispositivo."
+          }
+        }
+      }
+    },
+    "Detect device changes automatically": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detectar cambios de dispositivos automáticamente"
+          }
+        }
+      }
+    },
+    "Detected Devices (%lld)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivos Detectados (%lld)"
+          }
+        }
+      }
+    },
+    "Device": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo"
+          }
+        }
+      }
+    },
+    "Device & AVD Manager": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestor de Dispositivos y AVD"
+          }
+        }
+      }
+    },
+    "Device & Management": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo y Gestión"
+          }
+        }
+      }
+    },
+    "Device Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del Dispositivo"
+          }
+        }
+      }
+    },
+    "Device Specifications": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Especificaciones del Dispositivo"
+          }
+        }
+      }
+    },
+    "Device file system browser with upload and download support.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorador del sistema de archivos del dispositivo con soporte para subida y descarga."
+          }
+        }
+      }
+    },
+    "Devices / Wi-Fi": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivos / Wi-Fi"
+          }
+        }
+      }
+    },
+    "Direction": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección"
+          }
+        }
+      }
+    },
+    "Directional D-Pad": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D-Pad Direccional"
+          }
+        }
+      }
+    },
+    "Disable App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhabilitar app"
+          }
+        }
+      }
+    },
+    "Discharging": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
+          }
+        }
+      }
+    },
+    "Disconnected (Offline)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectado (Offline)"
+          }
+        }
+      }
+    },
+    "Dismiss Warning": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar aviso"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Down": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abajo"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar"
+          }
+        }
+      }
+    },
+    "Download to Mac…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar al Mac…"
+          }
+        }
+      }
+    },
+    "Downloading %@…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando %@…"
+          }
+        }
+      }
+    },
+    "Downloading APK to Mac…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando APK al Mac…"
+          }
+        }
+      }
+    },
+    "Drop an .apk file to install it on the device": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soltar archivo .apk para instalar en el dispositivo"
+          }
+        }
+      }
+    },
+    "Drop to upload to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soltar para subir a %@"
+          }
+        }
+      }
+    },
+    "Empty Folder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpeta vacía"
+          }
+        }
+      }
+    },
+    "Enable App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habilitar app"
+          }
+        }
+      }
+    },
+    "Enable TCP/IP": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar TCP/IP"
+          }
+        }
+      }
+    },
+    "Enable USB debugging in your Android's Developer Options, then connect it with a cable or pair it wirelessly.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habilita la Depuración por USB en las Opciones de Desarrollador de tu Android, conéctalo por cable o vincúlalo de forma inalámbrica."
+          }
+        }
+      }
+    },
+    "Exit Root": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir de Root"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar"
+          }
+        }
+      }
+    },
+    "Export APK to Mac…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar APK al Mac…"
+          }
+        }
+      }
+    },
+    "Export Full Bugreport (.zip)…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar Bugreport Completo (.zip)…"
+          }
+        }
+      }
+    },
+    "External scrcpy Window": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana Externa scrcpy"
+          }
+        }
+      }
+    },
+    "Fetching package list…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obteniendo lista de paquetes…"
+          }
+        }
+      }
+    },
+    "Files": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos"
+          }
+        }
+      }
+    },
+    "Filter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar"
+          }
+        }
+      }
+    },
+    "Filter Tag…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar Tag…"
+          }
+        }
+      }
+    },
+    "Filter by Tag '%@'": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar por tag '%@'"
+          }
+        }
+      }
+    },
+    "Filter by name, user, or PID…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar por nombre, usuario o PID…"
+          }
+        }
+      }
+    },
+    "Filter lines in this section…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar líneas de esta sección…"
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpeta"
+          }
+        }
+      }
+    },
+    "Folder name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de la carpeta"
+          }
+        }
+      }
+    },
+    "For smooth mirroring, install scrcpy with 'brew install scrcpy'. The built-in mirror was opened in the meantime.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para un mirroring fluido instala scrcpy con 'brew install scrcpy'. Mientras tanto se abrió el espejo integrado."
+          }
+        }
+      }
+    },
+    "Force Stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forzar detención"
+          }
+        }
+      }
+    },
+    "Forward Phone Audio": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reenviar audio del teléfono"
+          }
+        }
+      }
+    },
+    "Full": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa"
+          }
+        }
+      }
+    },
+    "Generating adb bugreport (this may take 1–2 minutes on the device)…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generando adb bugreport (esto puede tardar 1-2 minutos en el dispositivo)…"
+          }
+        }
+      }
+    },
+    "Getting screen image…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obteniendo imagen de pantalla…"
+          }
+        }
+      }
+    },
+    "Go Up One Level": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir un nivel"
+          }
+        }
+      }
+    },
+    "Hardware info, storage, memory, port mapping, and quick controls.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información de hardware, almacenamiento, memoria, mapeo de puertos y control rápido."
+          }
+        }
+      }
+    },
+    "Hide Controls": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar controles"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio"
+          }
+        }
+      }
+    },
+    "IP Address:Port (e.g. 192.168.1.45:5555)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección IP:Puerto (ej. 192.168.1.45:5555)"
+          }
+        }
+      }
+    },
+    "If you enter just a number (e.g. 8080), it is automatically converted to 'tcp:8080'. You can also use 'localabstract:name' or 'jdwp:pid'.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si introduces solo un número (ej. 8080), se convertirá automáticamente a 'tcp:8080'. También puedes usar 'localabstract:nombre' o 'jdwp:pid'."
+          }
+        }
+      }
+    },
+    "Inspect the XML view hierarchy (UIAutomator) and interactive bounds.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspección de jerarquía de vistas XML (UIAutomator) y límites interactivos."
+          }
+        }
+      }
+    },
+    "Inspection & Capture": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspección y Captura"
+          }
+        }
+      }
+    },
+    "Install APK…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar APK…"
+          }
+        }
+      }
+    },
+    "Install Android SDK Platform-Tools (`brew install android-platform-tools` or via Android Studio) or select the `adb` path in Settings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala Android SDK Platform-Tools (`brew install android-platform-tools` o desde Android Studio) o selecciona la ruta de `adb` en Ajustes."
+          }
+        }
+      }
+    },
+    "Install an .apk file from your Mac (or drag it into the window)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar archivo .apk desde tu Mac (o arrástralo a la ventana)"
+          }
+        }
+      }
+    },
+    "Install scrcpy ('brew install scrcpy') to open the low-latency external window.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala scrcpy ('brew install scrcpy') para abrir la ventana externa de baja latencia."
+          }
+        }
+      }
+    },
+    "Installation complete: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalación completada: %@"
+          }
+        }
+      }
+    },
+    "Installed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado"
+          }
+        }
+      }
+    },
+    "Installing %@…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalando %@…"
+          }
+        }
+      }
+    },
+    "Instant screenshots with zoom, rotation, copy, and export.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captura instantánea de pantalla con zoom, rotación, copiado y exportación."
+          }
+        }
+      }
+    },
+    "Instant system diagnostics and adb bugreport package generation.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnóstico instantáneo del sistema y generación de paquetes adb bugreport."
+          }
+        }
+      }
+    },
+    "Interactive ADB Shell — %@ (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Interactive ADB Shell — %1$@ (%2$@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADB Shell interactivo — %@ (%@)"
+          }
+        }
+      }
+    },
+    "Interactive terminal connected through adb shell.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal interactivo conectado mediante adb shell."
+          }
+        }
+      }
+    },
+    "Keep Screen Awake": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener pantalla activa"
+          }
+        }
+      }
+    },
+    "Kill Process (%lld)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matar proceso (%lld)"
+          }
+        }
+      }
+    },
+    "Launch App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar app"
+          }
+        }
+      }
+    },
+    "Launching emulator '%@'…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzando emulador '%@'…"
+          }
+        }
+      }
+    },
+    "Layout Inspector": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspector de Layout"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izquierda"
+          }
+        }
+      }
+    },
+    "Level": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
+          }
+        }
+      }
+    },
+    "Live Mirror On": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espejo en Vivo Activo"
+          }
+        }
+      }
+    },
+    "Live sampling (1 Hz)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestreo en vivo (1 Hz)"
+          }
+        }
+      }
+    },
+    "Load avg: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load avg: %@"
+          }
+        }
+      }
+    },
+    "Loading %@…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando %@…"
+          }
+        }
+      }
+    },
+    "Loading preview…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando vista previa…"
+          }
+        }
+      }
+    },
+    "Logcat": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logcat"
+          }
+        }
+      }
+    },
+    "MEM %": {
+      "shouldTranslate": false
+    },
+    "Manage installed APK packages, permissions, data, export, and installation.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestión de paquetes APK instalados, permisos, datos, exportación e instalación."
+          }
+        }
+      }
+    },
+    "Map DevTools Port": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapear Puerto DevTools"
+          }
+        }
+      }
+    },
+    "Marketing Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre Comercial"
+          }
+        }
+      }
+    },
+    "Max FPS": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FPS máx."
+          }
+        }
+      }
+    },
+    "Max Resolution": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolución máx."
+          }
+        }
+      }
+    },
+    "Memory Summary (dumpsys meminfo)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen de Memoria (dumpsys meminfo)"
+          }
+        }
+      }
+    },
+    "Menu": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menú"
+          }
+        }
+      }
+    },
+    "Min SDK": {
+      "shouldTranslate": false
+    },
+    "Mirroring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirroring"
+          }
+        }
+      }
+    },
+    "Mirroring Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes de Mirroring"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo"
+          }
+        }
+      }
+    },
+    "Modified": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificación"
+          }
+        }
+      }
+    },
+    "Monitoring & ADB Server": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitoreo y Servidor ADB"
+          }
+        }
+      }
+    },
+    "Mute": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciar"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
+      }
+    },
+    "Navigation & Power": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegación y Encendido"
+          }
+        }
+      }
+    },
+    "Navigation and System": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegación y Sistema"
+          }
+        }
+      }
+    },
+    "Network Interfaces and Routes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interfaces de Red y Rutas"
+          }
+        }
+      }
+    },
+    "New Folder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva carpeta"
+          }
+        }
+      }
+    },
+    "New Forwarding Rule": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva Regla de Redirección"
+          }
+        }
+      }
+    },
+    "New name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo nombre"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        }
+      }
+    },
+    "No AVD images were found on this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron imágenes AVD creadas en este Mac."
+          }
+        }
+      }
+    },
+    "No Active Forwards": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin redirecciones activas"
+          }
+        }
+      }
+    },
+    "No Android device is selected.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún dispositivo Android seleccionado."
+          }
+        }
+      }
+    },
+    "No Apps": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin aplicaciones"
+          }
+        }
+      }
+    },
+    "No Debuggable WebViews Active": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin WebViews Depurables Activos"
+          }
+        }
+      }
+    },
+    "No Device": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún dispositivo"
+          }
+        }
+      }
+    },
+    "No Devices": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin dispositivos"
+          }
+        }
+      }
+    },
+    "No Devices Connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin dispositivos conectados"
+          }
+        }
+      }
+    },
+    "No Image": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin imagen"
+          }
+        }
+      }
+    },
+    "No Results": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin resultados"
+          }
+        }
+      }
+    },
+    "No Screenshot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin captura de pantalla"
+          }
+        }
+      }
+    },
+    "No device selected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin dispositivo seleccionado"
+          }
+        }
+      }
+    },
+    "No files match '%@'.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún archivo coincide con '%@'."
+          }
+        }
+      }
+    },
+    "No installed packages found.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron paquetes instalados."
+          }
+        }
+      }
+    },
+    "No matching lines.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin líneas coincidentes."
+          }
+        }
+      }
+    },
+    "No packages match '%@'.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún paquete coincide con '%@'."
+          }
+        }
+      }
+    },
+    "No recent crashes were recorded in the crash buffer.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se registraron crashes recientes en el buffer de crash."
+          }
+        }
+      }
+    },
+    "Node": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
+    "Not Charging": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cargando"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No conectada"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones"
+          }
+        }
+      }
+    },
+    "Notifications expanded": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones desplegadas"
+          }
+        }
+      }
+    },
+    "Notifs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notif"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Off (lowest latency)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off (mínima latencia)"
+          }
+        }
+      }
+    },
+    "On your Android, go to Developer options → Wireless debugging → Pair device with pairing code.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En tu Android ve a Opciones de desarrollador → Depuración inalámbrica → Vincular dispositivo con código de vinculación."
+          }
+        }
+      }
+    },
+    "Open Folder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir carpeta"
+          }
+        }
+      }
+    },
+    "Open JSON (127.0.0.1:%lld)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir JSON (127.0.0.1:%lld)"
+          }
+        }
+      }
+    },
+    "Open Main Window": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ventana principal"
+          }
+        }
+      }
+    },
+    "Open an app with WebView.setWebContentsDebuggingEnabled(true) or a Chromium-based browser on your device, then tap Refresh.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre una app con WebView.setWebContentsDebuggingEnabled(true) o un navegador basado en Chromium en tu dispositivo y pulsa Actualizar."
+          }
+        }
+      }
+    },
+    "Original": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "Overall CPU Load (%)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga Global de CPU (%%)"
+          }
+        }
+      }
+    },
+    "Overview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
+        }
+      }
+    },
+    "Owner": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propietario"
+          }
+        }
+      }
+    },
+    "PID": {
+      "shouldTranslate": false
+    },
+    "Package": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paquete"
+          }
+        }
+      }
+    },
+    "Pair": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejar"
+          }
+        }
+      }
+    },
+    "Pair over Wi-Fi, connect by IP, or launch an AVD emulator": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejar por Wi-Fi, conectar por IP o lanzar emulador AVD"
+          }
+        }
+      }
+    },
+    "Pairing IP:Port (e.g. 192.168.1.45:39123)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP:Puerto de emparejamiento (ej. 192.168.1.45:39123)"
+          }
+        }
+      }
+    },
+    "Panel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel"
+          }
+        }
+      }
+    },
+    "Path": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar"
+          }
+        }
+      }
+    },
+    "Pause Telemetry": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar Telemetría"
+          }
+        }
+      }
+    },
+    "Performance": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendimiento"
+          }
+        }
+      }
+    },
+    "Performance & Console": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendimiento y Consola"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permisos"
+          }
+        }
+      }
+    },
+    "Play/Pause": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play/Pausa"
+          }
+        }
+      }
+    },
+    "Points To": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunta a"
+          }
+        }
+      }
+    },
+    "Port / Socket on Android": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerto / Socket en Android"
+          }
+        }
+      }
+    },
+    "Port / Socket on Mac": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerto / Socket en Mac"
+          }
+        }
+      }
+    },
+    "Port Mapping (%@)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapeo de Puertos (%@)"
+          }
+        }
+      }
+    },
+    "Ports": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puertos"
+          }
+        }
+      }
+    },
+    "Power": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power"
+          }
+        }
+      }
+    },
+    "Power / Lock Button": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Botón Power / Bloquear"
+          }
+        }
+      }
+    },
+    "Power, Volume and Media": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energía, Volumen y Multimedia"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa"
+          }
+        }
+      }
+    },
+    "Previous": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anterior"
+          }
+        }
+      }
+    },
+    "Process / Package": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proceso / Paquete"
+          }
+        }
+      }
+    },
+    "Processes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesos"
+          }
+        }
+      }
+    },
+    "Processor / SoC": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesador / SoC"
+          }
+        }
+      }
+    },
+    "Quick Folders": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpetas rápidas"
+          }
+        }
+      }
+    },
+    "Quick Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes Rápidos"
+          }
+        }
+      }
+    },
+    "Quick Settings expanded": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes rápidos desplegados"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir"
+          }
+        }
+      }
+    },
+    "RAM": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria RAM"
+          }
+        }
+      }
+    },
+    "RAM %": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAM %%"
+          }
+        }
+      }
+    },
+    "RAM Usage (%)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uso de Memoria RAM (%%)"
+          }
+        }
+      }
+    },
+    "ROOT": {
+      "shouldTranslate": false
+    },
+    "RSS Memory": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria RSS"
+          }
+        }
+      }
+    },
+    "Reading properties of %@…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultando propiedades de %@…"
+          }
+        }
+      }
+    },
+    "Real-time charts of CPU, RAM, and temperature.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gráficas en tiempo real de CPU, memoria RAM y temperatura."
+          }
+        }
+      }
+    },
+    "Real-time monitor of running processes (top/ps) with quick termination.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitor en tiempo real de procesos en ejecución (top/ps) y finalización rápida."
+          }
+        }
+      }
+    },
+    "Real-time system log stream with filters by level, tag, and text.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flujo de registros del sistema en tiempo real con filtros por nivel, tag y texto."
+          }
+        }
+      }
+    },
+    "Reboot Options (adb reboot)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de Reinicio (adb reboot)"
+          }
+        }
+      }
+    },
+    "Reboot System": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar Sistema"
+          }
+        }
+      }
+    },
+    "Reboot command sent.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando de reinicio enviado."
+          }
+        }
+      }
+    },
+    "Recents": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recientes"
+          }
+        }
+      }
+    },
+    "Recheck Environment": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a verificar entorno"
+          }
+        }
+      }
+    },
+    "Recommended": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomendados"
+          }
+        }
+      }
+    },
+    "Recovery Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo Recovery"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
+          }
+        }
+      }
+    },
+    "Refresh Diagnostics": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar Diagnóstico"
+          }
+        }
+      }
+    },
+    "Refresh Frame": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refrescar fotograma"
+          }
+        }
+      }
+    },
+    "Refresh Hierarchy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar Jerarquía"
+          }
+        }
+      }
+    },
+    "Refresh List": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar lista"
+          }
+        }
+      }
+    },
+    "Refresh app list": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar lista de apps"
+          }
+        }
+      }
+    },
+    "Refresh device information": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar información del dispositivo"
+          }
+        }
+      }
+    },
+    "Refresh the list of connected devices": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar lista de dispositivos conectados"
+          }
+        }
+      }
+    },
+    "Remote Control": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control Remoto"
+          }
+        }
+      }
+    },
+    "Remote Control — %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control Remoto — %@"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renombrar"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renombrar…"
+          }
+        }
+      }
+    },
+    "Requesting root mode…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitando modo root…"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar"
+          }
+        }
+      }
+    },
+    "Reset Charts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar Gráficas"
+          }
+        }
+      }
+    },
+    "Restart ADB": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar ADB"
+          }
+        }
+      }
+    },
+    "Restart ADB Server": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar servidor ADB"
+          }
+        }
+      }
+    },
+    "Restart the ADB server (adb kill-server && adb start-server)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar el servidor ADB (adb kill-server && adb start-server)"
+          }
+        }
+      }
+    },
+    "Restart with Current Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar con ajustes actuales"
+          }
+        }
+      }
+    },
+    "Restarting ADB server…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciando servidor ADB…"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
+          }
+        }
+      }
+    },
+    "Resume Telemetry": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar Telemetría"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "Retry Detection": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar detección"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derecha"
+          }
+        }
+      }
+    },
+    "Root Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo Root"
+          }
+        }
+      }
+    },
+    "Rotate 90° Left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotar 90° a la izquierda"
+          }
+        }
+      }
+    },
+    "Rotate 90° Right": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotar 90° a la derecha"
+          }
+        }
+      }
+    },
+    "Rule %@ (%@ → %@) created.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Rule %1$@ (%2$@ → %3$@) created."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla %@ (%@ → %@) creada."
+          }
+        }
+      }
+    },
+    "Rule deleted.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla eliminada."
+          }
+        }
+      }
+    },
+    "Run": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecutar"
+          }
+        }
+      }
+    },
+    "SHELL": {
+      "shouldTranslate": false
+    },
+    "Save PNG…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar PNG…"
+          }
+        }
+      }
+    },
+    "Saved to %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardada en %@"
+          }
+        }
+      }
+    },
+    "Scan DevTools Sockets": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear Sockets DevTools"
+          }
+        }
+      }
+    },
+    "Scan Now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear Ahora"
+          }
+        }
+      }
+    },
+    "Scanning DevTools sockets in /proc/net/unix…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneando sockets DevTools en /proc/net/unix…"
+          }
+        }
+      }
+    },
+    "Screen Resolution": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolución de Pantalla"
+          }
+        }
+      }
+    },
+    "Screencast": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screencast"
+          }
+        }
+      }
+    },
+    "Screenshot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captura"
+          }
+        }
+      }
+    },
+    "Screenshot Failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al capturar pantalla"
+          }
+        }
+      }
+    },
+    "Search Message or PID…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar mensaje o PID…"
+          }
+        }
+      }
+    },
+    "Search apps or packages": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar app o paquete"
+          }
+        }
+      }
+    },
+    "Search by id, text, or class…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar por id, texto o clase…"
+          }
+        }
+      }
+    },
+    "Section '%@' copied to the clipboard.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sección '%@' copiada al portapapeles."
+          }
+        }
+      }
+    },
+    "Security Patch": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parche de Seguridad"
+          }
+        }
+      }
+    },
+    "Select a Node": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona un Nodo"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
+          }
+        }
+      }
+    },
+    "Sent: %@ (keycode %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Sent: %1$@ (keycode %2$lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado: %@ (keycode %lld)"
+          }
+        }
+      }
+    },
+    "Serial Number": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de Serie"
+          }
+        }
+      }
+    },
+    "Set ADB Path…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar ruta de ADB…"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes…"
+          }
+        }
+      }
+    },
+    "Shell": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shell"
+          }
+        }
+      }
+    },
+    "Shortcuts:": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atajos:"
+          }
+        }
+      }
+    },
+    "Show Controls": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar controles"
+          }
+        }
+      }
+    },
+    "Show Touches": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar toques"
+          }
+        }
+      }
+    },
+    "Simulate Tap on Device": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simular Tap en Dispositivo"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño"
+          }
+        }
+      }
+    },
+    "Sleep": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dormir"
+          }
+        }
+      }
+    },
+    "Socket @%@ forwarded to http://127.0.0.1:%lld/json": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Socket @%1$@ forwarded to http://127.0.0.1:%2$lld/json"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Socket @%@ redirigido a http://127.0.0.1:%lld/json"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar"
+          }
+        }
+      }
+    },
+    "Start / Stop Mirroring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar / Detener Mirroring"
+          }
+        }
+      }
+    },
+    "Start Mirroring (⇧⌘M)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar Mirroring (⇧⌘M)"
+          }
+        }
+      }
+    },
+    "Starting emulator '%@'…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando emulador '%@'…"
+          }
+        }
+      }
+    },
+    "Status Bar & Text Input": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra de Estado y Envío de Texto"
+          }
+        }
+      }
+    },
+    "Status bar collapsed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barra contraída"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
+        }
+      }
+    },
+    "Stop Clipboard Sync": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener clipboard"
+          }
+        }
+      }
+    },
+    "Stop Mirroring": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener Mirroring"
+          }
+        }
+      }
+    },
+    "Storage (/data)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento (/data)"
+          }
+        }
+      }
+    },
+    "Swipe Down": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe Abajo"
+          }
+        }
+      }
+    },
+    "Swipe Left": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe Izq"
+          }
+        }
+      }
+    },
+    "Swipe Right": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe Der"
+          }
+        }
+      }
+    },
+    "Swipe Up (Scroll)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe Arriba (Scroll)"
+          }
+        }
+      }
+    },
+    "Switching back to non-root mode…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volviendo a modo unroot…"
+          }
+        }
+      }
+    },
+    "Sync Clipboard": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar clipboard"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema"
+          }
+        }
+      }
+    },
+    "System App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App del Sistema"
+          }
+        }
+      }
+    },
+    "System Properties (getprop)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propiedades del Sistema (getprop)"
+          }
+        }
+      }
+    },
+    "System thermal sensor": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor térmico del sistema"
+          }
+        }
+      }
+    },
+    "TCP/IP mode enabled on port 5555 (%@). You can now connect by IP.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo TCP/IP activado en puerto 5555 (%@). Ahora puedes conectar por IP."
+          }
+        }
+      }
+    },
+    "Take Screenshot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturar Pantalla"
+          }
+        }
+      }
+    },
+    "Take an instant screenshot of the device using adb exec-out screencap -p.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toma una captura instantánea del dispositivo mediante adb exec-out screencap -p."
+          }
+        }
+      }
+    },
+    "Target SDK": {
+      "shouldTranslate": false
+    },
+    "Temp: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temp: %@"
+          }
+        }
+      }
+    },
+    "Terminal": {
+      "shouldTranslate": false
+    },
+    "Terminate Process (kill / force-stop)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar proceso (kill / force-stop)"
+          }
+        }
+      }
+    },
+    "Termination signal sent to %@ (PID %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Termination signal sent to %1$@ (PID %2$lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señal de cierre enviada a %@ (PID %lld)"
+          }
+        }
+      }
+    },
+    "Text Input and Keys": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada de Texto y Teclas"
+          }
+        }
+      }
+    },
+    "Text sent to the device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto enviado al dispositivo."
+          }
+        }
+      }
+    },
+    "The 'adb' binary was not found. Searched paths: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el binario 'adb'. Rutas buscadas: %@"
+          }
+        }
+      }
+    },
+    "The 'emulator' binary from the Android SDK was not found.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el binario 'emulator' del Android SDK."
+          }
+        }
+      }
+    },
+    "The Android SDK 'emulator' binary was not detected. You can set it in Settings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se detectó el binario 'emulator' del SDK de Android. Puedes configurarlo en Ajustes."
+          }
+        }
+      }
+    },
+    "The clipboard server stopped on the device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor de clipboard se detuvo en el dispositivo."
+          }
+        }
+      }
+    },
+    "The command '%@' failed with exit code %d.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The command '%1$@' failed with exit code %2$d."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El comando '%@' falló con código %d."
+          }
+        }
+      }
+    },
+    "The device **%@** (%@) is in state `%@`.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The device **%1$@** (%2$@) is in state `%3$@`."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dispositivo **%@** (%@) se encuentra en estado `%@`."
+          }
+        }
+      }
+    },
+    "The device closed the clipboard connection.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dispositivo cerró la conexión del clipboard."
+          }
+        }
+      }
+    },
+    "The file could not be decoded as an image.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no pudo decodificarse como imagen."
+          }
+        }
+      }
+    },
+    "The received data is not a valid PNG image.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos recibidos no corresponden a una imagen PNG válida."
+          }
+        }
+      }
+    },
+    "There are no active adb forward or adb reverse rules on this device.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay reglas de adb forward ni adb reverse activas en este dispositivo."
+          }
+        }
+      }
+    },
+    "This folder has no files or requires root permissions.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta carpeta no contiene archivos o requiere permisos root."
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo"
+          }
+        }
+      }
+    },
+    "Toggle Clipboard Sync": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar / Desactivar sincronización de clipboard"
+          }
+        }
+      }
+    },
+    "Total: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total: %@"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "Turn Off Physical Screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar pantalla física"
+          }
+        }
+      }
+    },
+    "Turn On Built-in Mirror": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar Espejo Integrado"
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo"
+          }
+        }
+      }
+    },
+    "Type a shell command…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un comando shell…"
+          }
+        }
+      }
+    },
+    "Type any Android/Linux command (e.g. 'ls -la /sdcard', 'cd /data/local/tmp', 'dumpsys activity') and press Return.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe cualquier comando de Android/Linux (ej. 'ls -la /sdcard', 'cd /data/local/tmp', 'dumpsys activity') y presiona Enter."
+          }
+        }
+      }
+    },
+    "Type on the phone…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir en el teléfono…"
+          }
+        }
+      }
+    },
+    "Type text on the device…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir texto en el dispositivo…"
+          }
+        }
+      }
+    },
+    "UI Layout Inspector": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspector de Layout UI"
+          }
+        }
+      }
+    },
+    "URL 'chrome://inspect/#devices' copied to the clipboard.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL 'chrome://inspect/#devices' copiada al portapapeles."
+          }
+        }
+      }
+    },
+    "USB Profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil USB"
+          }
+        }
+      }
+    },
+    "Unable to Preview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo previsualizar"
+          }
+        }
+      }
+    },
+    "Unauthorized (Accept USB Debugging)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No autorizado (Aceptar USB Debugging)"
+          }
+        }
+      }
+    },
+    "Uninstall": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar"
+          }
+        }
+      }
+    },
+    "Uninstall App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar app"
+          }
+        }
+      }
+    },
+    "Uninstall result: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalación: %@"
+          }
+        }
+      }
+    },
+    "Unknown": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconocido"
+          }
+        }
+      }
+    },
+    "Unknown message from the device (%u).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje desconocido del dispositivo (%u)."
+          }
+        }
+      }
+    },
+    "Up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriba"
+          }
+        }
+      }
+    },
+    "Updated": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado"
+          }
+        }
+      }
+    },
+    "Upload a file from your Mac (or drag files into the window)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir archivo desde el Mac (o arrastra archivos a la ventana)"
+          }
+        }
+      }
+    },
+    "Uploading %@ to %@…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Uploading %1$@ to %2$@…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subiendo %@ a %@…"
+          }
+        }
+      }
+    },
+    "Upload…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir…"
+          }
+        }
+      }
+    },
+    "Used: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usado: %@"
+          }
+        }
+      }
+    },
+    "User": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario"
+          }
+        }
+      }
+    },
+    "User App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App de Usuario"
+          }
+        }
+      }
+    },
+    "User:Group": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario:Grupo"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
+          }
+        }
+      }
+    },
+    "Video buffer: adds a fixed delay but removes stutter caused by Wi-Fi spikes.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buffer de video: agrega un retraso fijo pero elimina los tirones causados por picos de Wi-Fi."
+          }
+        }
+      }
+    },
+    "View": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista"
+          }
+        }
+      }
+    },
+    "View and control the phone screen (⇧⌘M)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver y controlar la pantalla del teléfono (⇧⌘M)"
+          }
+        }
+      }
+    },
+    "Vol +": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vol +"
+          }
+        }
+      }
+    },
+    "Vol -": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vol -"
+          }
+        }
+      }
+    },
+    "Volume Down": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajar Volumen"
+          }
+        }
+      }
+    },
+    "Volume Up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir Volumen"
+          }
+        }
+      }
+    },
+    "Wake": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despertar"
+          }
+        }
+      }
+    },
+    "Wake Up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despertar"
+          }
+        }
+      }
+    },
+    "WebView": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WebView"
+          }
+        }
+      }
+    },
+    "Wi-Fi IP Address": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección IP Wi-Fi"
+          }
+        }
+      }
+    },
+    "Wi-Fi Profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil Wi-Fi"
+          }
+        }
+      }
+    },
+    "Wi-Fi and USB keep separate settings. Changes apply when the session restarts.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi y USB guardan ajustes por separado. Los cambios se aplican al reiniciar la sesión."
+          }
+        }
+      }
+    },
+    "Wipe & Start": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wipe & Iniciar"
+          }
+        }
+      }
+    },
+    "Wireless Connection (adb connect)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión Inalámbrica (adb connect)"
+          }
+        }
+      }
+    },
+    "Zoom In": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acercar"
+          }
+        }
+      }
+    },
+    "Zoom Out": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alejar"
+          }
+        }
+      }
+    },
+    "adb forward did not return a port.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb forward no devolvió un puerto."
+          }
+        }
+      }
+    },
+    "adb not found. Set its path in Settings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró adb. Configura su ruta en Ajustes."
+          }
+        }
+      }
+    },
+    "e.g. 8080 or tcp:8080": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ej. 8080 o tcp:8080"
+          }
+        }
+      }
+    },
+    "scrcpy-server not found next to scrcpy (%@).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró scrcpy-server junto a scrcpy (%@)."
+          }
+        }
+      }
+    },
+    "→ %@": {
+      "shouldTranslate": false
+    }
+  },
+  "version": "1.0"
+}

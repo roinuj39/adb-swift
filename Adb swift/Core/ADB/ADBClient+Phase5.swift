@@ -152,37 +152,37 @@ extension ADBClient {
         return [
             BugreportSection(
                 id: "crashes",
-                title: "Crashes & Fatal Logs",
+                title: String(localized: "Crashes & Fatal Logs"),
                 symbol: "exclamationmark.octagon.fill",
-                content: crashes.isEmpty ? "No se registraron crashes recientes en el buffer de crash." : crashes
+                content: crashes.isEmpty ? String(localized: "No recent crashes were recorded in the crash buffer.") : crashes
             ),
             BugreportSection(
                 id: "activities",
-                title: "Activity Stack (dumpsys activity)",
+                title: String(localized: "Activity Stack (dumpsys activity)"),
                 symbol: "square.stack.3d.up.fill",
                 content: activity
             ),
             BugreportSection(
                 id: "meminfo",
-                title: "Resumen de Memoria (dumpsys meminfo)",
+                title: String(localized: "Memory Summary (dumpsys meminfo)"),
                 symbol: "memorychip.fill",
                 content: meminfo
             ),
             BugreportSection(
                 id: "battery",
-                title: "Estado de Batería y Energía",
+                title: String(localized: "Battery and Power Status"),
                 symbol: "battery.100percent",
                 content: battery
             ),
             BugreportSection(
                 id: "network",
-                title: "Interfaces de Red y Rutas",
+                title: String(localized: "Network Interfaces and Routes"),
                 symbol: "network",
                 content: network
             ),
             BugreportSection(
                 id: "getprop",
-                title: "Propiedades del Sistema (getprop)",
+                title: String(localized: "System Properties (getprop)"),
                 symbol: "list.bullet.rectangle",
                 content: sysProps
             )

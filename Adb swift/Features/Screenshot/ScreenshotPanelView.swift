@@ -35,7 +35,7 @@ struct ScreenshotPanelView: View {
             Button {
                 Task { await takeScreenshot() }
             } label: {
-                Label(isCapturing ? "Capturando…" : "Capturar Pantalla", systemImage: "camera.fill")
+                Label(isCapturing ? "Capturing…" : "Take Screenshot", systemImage: "camera.fill")
             }
             .buttonStyle(.borderedProminent)
             .disabled(isCapturing)
@@ -50,7 +50,7 @@ struct ScreenshotPanelView: View {
                     } label: {
                         Image(systemName: "minus.magnifyingglass")
                     }
-                    .help("Alejar")
+                    .help("Zoom Out")
 
                     Text("\(Int((zoomScale * 100).rounded()))%")
                         .font(.caption.monospacedDigit())
@@ -61,9 +61,9 @@ struct ScreenshotPanelView: View {
                     } label: {
                         Image(systemName: "plus.magnifyingglass")
                     }
-                    .help("Acercar")
+                    .help("Zoom In")
 
-                    Button("Ajustar") {
+                    Button("Reset") {
                         zoomScale = 0.45
                         rotationDegrees = 0
                     }
@@ -79,14 +79,14 @@ struct ScreenshotPanelView: View {
                     } label: {
                         Image(systemName: "rotate.left")
                     }
-                    .help("Rotar 90° a la izquierda")
+                    .help("Rotate 90° Left")
 
                     Button {
                         rotationDegrees = (rotationDegrees + 90) % 360
                     } label: {
                         Image(systemName: "rotate.right")
                     }
-                    .help("Rotar 90° a la derecha")
+                    .help("Rotate 90° Right")
                 }
 
                 Spacer()
@@ -104,13 +104,13 @@ struct ScreenshotPanelView: View {
                 Button {
                     copyToClipboard(image: image)
                 } label: {
-                    Label("Copiar", systemImage: "doc.on.clipboard")
+                    Label("Copy", systemImage: "doc.on.clipboard")
                 }
 
                 Button {
                     saveScreenshotToDisk(data: data)
                 } label: {
-                    Label("Guardar PNG…", systemImage: "square.and.arrow.down")
+                    Label("Save PNG…", systemImage: "square.and.arrow.down")
                 }
             } else {
                 Spacer()
@@ -127,11 +127,11 @@ struct ScreenshotPanelView: View {
     private var canvasArea: some View {
         if let errorMessage {
             ContentUnavailableView {
-                Label("Error al capturar pantalla", systemImage: "exclamationmark.triangle")
+                Label("Screenshot Failed", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(errorMessage)
             } actions: {
-                Button("Reintentar") {
+                Button("Try Again") {
                     Task { await takeScreenshot() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -157,18 +157,18 @@ struct ScreenshotPanelView: View {
             VStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.large)
-                Text("Capturando pantalla desde \(device.displayName)…")
+                Text("Capturing screen from \(device.displayName)…")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView {
-                Label("Sin captura de pantalla", systemImage: "camera.viewfinder")
+                Label("No Screenshot", systemImage: "camera.viewfinder")
             } description: {
-                Text("Toma una captura instantánea del dispositivo mediante adb exec-out screencap -p.")
+                Text("Take an instant screenshot of the device using adb exec-out screencap -p.")
             } actions: {
-                Button("Capturar Ahora") {
+                Button("Capture Now") {
                     Task { await takeScreenshot() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -192,7 +192,7 @@ struct ScreenshotPanelView: View {
                 deviceSerial: device.id
             )
             guard let nsImage = NSImage(data: pngData) else {
-                throw ADBError.processLaunchFailed(reason: "Los datos recibidos no corresponden a una imagen PNG válida.")
+                throw ADBError.processLaunchFailed(reason: String(localized: "The received data is not a valid PNG image."))
             }
             self.capturedPNGData = pngData
             self.capturedImage = nsImage
@@ -206,10 +206,10 @@ struct ScreenshotPanelView: View {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.writeObjects([image])
-        statusBanner = "Copiada al portapapeles"
+        statusBanner = String(localized: "Copied to clipboard")
         Task {
             try? await Task.sleep(for: .seconds(2))
-            if statusBanner == "Copiada al portapapeles" {
+            if statusBanner == String(localized: "Copied to clipboard") {
                 statusBanner = nil
             }
         }
@@ -229,7 +229,7 @@ struct ScreenshotPanelView: View {
             do {
                 try data.write(to: url, options: .atomic)
                 Task { @MainActor in
-                    self.statusBanner = "Guardada en \(url.lastPathComponent)"
+                    self.statusBanner = String(localized: "Saved to \(url.lastPathComponent)")
                 }
             } catch {
                 Task { @MainActor in

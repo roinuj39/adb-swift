@@ -51,7 +51,7 @@ struct OverviewPanelView: View {
                         Text(errorMessage)
                             .font(.callout)
                         Spacer()
-                        Button("Reintentar") {
+                        Button("Retry") {
                             Task { await loadOverview() }
                         }
                         .controlSize(.small)
@@ -67,7 +67,7 @@ struct OverviewPanelView: View {
                     VStack(spacing: 12) {
                         ProgressView()
                             .controlSize(.large)
-                        Text("Consultando propiedades de \(device.displayName)…")
+                        Text("Reading properties of \(device.displayName)…")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -110,7 +110,7 @@ struct OverviewPanelView: View {
                             )
                     }
                 }
-                Text("Haz clic en cualquier tarjeta para copiar su valor al portapapeles.")
+                Text("Click any card to copy its value to the clipboard.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -120,7 +120,7 @@ struct OverviewPanelView: View {
             Button {
                 isShowingRemoteController = true
             } label: {
-                Label("Control Remoto", systemImage: "dpad")
+                Label("Remote Control", systemImage: "dpad")
             }
 
             Button {
@@ -128,7 +128,7 @@ struct OverviewPanelView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "arrow.left.arrow.right")
-                    Text("Puertos")
+                    Text("Ports")
                     if portRulesCount > 0 {
                         Text("\(portRulesCount)")
                             .font(.caption2.weight(.bold))
@@ -143,7 +143,7 @@ struct OverviewPanelView: View {
                 Task { await toggleRootMode() }
             } label: {
                 Label(
-                    (overview?.isRootSession == true) ? "Salir de Root" : "Modo Root",
+                    (overview?.isRootSession == true) ? "Exit Root" : "Root Mode",
                     systemImage: (overview?.isRootSession == true) ? "lock.open.fill" : "lock.fill"
                 )
             }
@@ -152,7 +152,7 @@ struct OverviewPanelView: View {
             Button {
                 workspace.selectedPanel = .screenshot
             } label: {
-                Label("Captura", systemImage: "camera.viewfinder")
+                Label("Screenshot", systemImage: "camera.viewfinder")
             }
 
             Button {
@@ -166,7 +166,7 @@ struct OverviewPanelView: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
             }
-            .help("Actualizar información del dispositivo")
+            .help("Refresh device information")
             .disabled(isLoading)
         }
     }
@@ -176,7 +176,7 @@ struct OverviewPanelView: View {
     private func resourceGaugesSection(info: DeviceOverviewInfo) -> some View {
         HStack(spacing: 14) {
             usageGaugeCard(
-                title: "Almacenamiento (/data)",
+                title: String(localized: "Storage (/data)"),
                 symbol: "internaldrive.fill",
                 tint: .blue,
                 usedText: formatBytes(info.storageUsedBytes),
@@ -186,7 +186,7 @@ struct OverviewPanelView: View {
             )
 
             usageGaugeCard(
-                title: "Memoria RAM",
+                title: String(localized: "RAM"),
                 symbol: "memorychip.fill",
                 tint: .purple,
                 usedText: formatBytes(info.memoryUsedBytes),
@@ -219,7 +219,7 @@ struct OverviewPanelView: View {
                         .foregroundStyle(.primary)
                     Spacer()
                     if copiedFieldTitle == title {
-                        Text("Copiado")
+                        Text("Copied")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.green)
                     } else {
@@ -233,7 +233,7 @@ struct OverviewPanelView: View {
                     .tint(tint)
 
                 HStack {
-                    Text("Usado: \(usedText)")
+                    Text("Used: \(usedText)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -254,18 +254,19 @@ struct OverviewPanelView: View {
         let fraction = Double(level) / 100.0
         let tempString = info.batteryTemperatureCelsius.map { String(format: "%.1f °C", $0) } ?? "-"
         let copyVal = "\(level)% (\(info.batteryStatus), \(tempString))"
+        let batteryTitle = String(localized: "Battery")
 
         return Button {
-            copyToPasteboard(title: "Batería", value: copyVal)
+            copyToPasteboard(title: batteryTitle, value: copyVal)
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Batería", systemImage: "battery.100percent")
+                    Label("Battery", systemImage: "battery.100percent")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                     Spacer()
-                    if copiedFieldTitle == "Batería" {
-                        Text("Copiado")
+                    if copiedFieldTitle == batteryTitle {
+                        Text("Copied")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.green)
                     } else {
@@ -299,22 +300,22 @@ struct OverviewPanelView: View {
 
     private func specificationsGridSection(info: DeviceOverviewInfo) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Especificaciones del Dispositivo")
+            Text("Device Specifications")
                 .font(.headline)
 
             LazyVGrid(columns: gridColumns, spacing: 12) {
-                specCard(title: "Nombre del Dispositivo", value: info.deviceName, symbol: "iphone")
-                specCard(title: "Marca / Fabricante", value: "\(info.brand) (\(info.manufacturer))", symbol: "building.2")
-                specCard(title: "Nombre Comercial", value: info.marketName, symbol: "tag")
-                specCard(title: "Modelo", value: info.model, symbol: "cpu")
-                specCard(title: "Número de Serie", value: info.serialNumber, symbol: "barcode")
-                specCard(title: "Versión de Android", value: "Android \(info.androidVersion) (API \(info.sdkVersion))", symbol: "gear.badge")
-                specCard(title: "Parche de Seguridad", value: info.securityPatch, symbol: "checkmark.shield")
-                specCard(title: "Procesador / SoC", value: info.processorSoC, symbol: "memorychip")
-                specCard(title: "Arquitectura CPU", value: "\(info.cpuABI) • \(info.cpuCoresCount) núcleos", symbol: "square.grid.3x3.topleft.filled")
-                specCard(title: "Resolución de Pantalla", value: info.screenResolution, symbol: "rectangle.arrowtriangle.2.outward")
-                specCard(title: "Densidad (DPI)", value: info.screenDensity, symbol: "viewfinder")
-                specCard(title: "Dirección IP Wi-Fi", value: info.wifiIPAddress ?? "No conectada", symbol: "wifi")
+                specCard(title: String(localized: "Device Name"), value: info.deviceName, symbol: "iphone")
+                specCard(title: String(localized: "Brand / Manufacturer"), value: "\(info.brand) (\(info.manufacturer))", symbol: "building.2")
+                specCard(title: String(localized: "Marketing Name"), value: info.marketName, symbol: "tag")
+                specCard(title: String(localized: "Model"), value: info.model, symbol: "cpu")
+                specCard(title: String(localized: "Serial Number"), value: info.serialNumber, symbol: "barcode")
+                specCard(title: String(localized: "Android Version"), value: "Android \(info.androidVersion) (API \(info.sdkVersion))", symbol: "gear.badge")
+                specCard(title: String(localized: "Security Patch"), value: info.securityPatch, symbol: "checkmark.shield")
+                specCard(title: String(localized: "Processor / SoC"), value: info.processorSoC, symbol: "memorychip")
+                specCard(title: String(localized: "CPU Architecture"), value: String(localized: "\(info.cpuABI) • \(info.cpuCoresCount) cores"), symbol: "square.grid.3x3.topleft.filled")
+                specCard(title: String(localized: "Screen Resolution"), value: info.screenResolution, symbol: "rectangle.arrowtriangle.2.outward")
+                specCard(title: String(localized: "Density (DPI)"), value: info.screenDensity, symbol: "viewfinder")
+                specCard(title: String(localized: "Wi-Fi IP Address"), value: info.wifiIPAddress ?? String(localized: "Not connected"), symbol: "wifi")
             }
         }
     }
@@ -331,7 +332,7 @@ struct OverviewPanelView: View {
                         .lineLimit(1)
                     Spacer()
                     if copiedFieldTitle == title {
-                        Text("Copiado")
+                        Text("Copied")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.green)
                     } else {
@@ -387,7 +388,7 @@ struct OverviewPanelView: View {
                 deviceSerial: device.id
             )
             bannerMessage = output.isEmpty
-                ? (targetRoot ? "Solicitando modo root…" : "Volviendo a modo unroot…")
+                ? (targetRoot ? String(localized: "Requesting root mode…") : String(localized: "Switching back to non-root mode…"))
                 : output
             try? await Task.sleep(for: .seconds(1.2))
             await loadOverview()

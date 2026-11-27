@@ -62,7 +62,7 @@ struct LogcatPanelView: View {
                 isPaused.toggle()
             } label: {
                 Label(
-                    isPaused ? "Reanudar" : "Pausar",
+                    isPaused ? "Resume" : "Pause",
                     systemImage: isPaused ? "play.fill" : "pause.fill"
                 )
             }
@@ -72,9 +72,9 @@ struct LogcatPanelView: View {
             Button {
                 Task { await clearLogs() }
             } label: {
-                Label("Limpiar", systemImage: "trash")
+                Label("Clear", systemImage: "trash")
             }
-            .help("Limpiar buffer de Logcat (adb logcat -c)")
+            .help("Clear the Logcat buffer (adb logcat -c)")
 
             Toggle(isOn: $autoScroll) {
                 Label("Auto-scroll", systemImage: "arrow.down.to.line")
@@ -84,7 +84,7 @@ struct LogcatPanelView: View {
             Divider()
                 .frame(height: 18)
 
-            Picker("Nivel", selection: $minimumSeverity) {
+            Picker("Level", selection: $minimumSeverity) {
                 ForEach(LogcatSeverity.allCases) { level in
                     Text(level.label).tag(level)
                 }
@@ -92,24 +92,24 @@ struct LogcatPanelView: View {
             .labelsHidden()
             .fixedSize()
 
-            TextField("Filtrar Tag…", text: $tagFilter)
+            TextField("Filter Tag…", text: $tagFilter)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 130)
 
-            TextField("Buscar mensaje o PID…", text: $searchText)
+            TextField("Search Message or PID…", text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(minWidth: 160, maxWidth: 260)
 
             Spacer()
 
-            Text("\(filteredEntries.count) líneas")
+            Text("\(filteredEntries.count) lines")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
 
             Button {
                 exportLogs()
             } label: {
-                Label("Exportar", systemImage: "square.and.arrow.up")
+                Label("Export", systemImage: "square.and.arrow.up")
             }
             .disabled(filteredEntries.isEmpty)
         }
@@ -128,13 +128,13 @@ struct LogcatPanelView: View {
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 10))
                     .contextMenu {
-                        Button("Copiar línea") {
+                        Button("Copy Line") {
                             copyToClipboard("[\(entry.timestamp)] \(entry.severity.rawValue)/\(entry.tag) (\(entry.pid)): \(entry.message)")
                         }
-                        Button("Copiar solo mensaje") {
+                        Button("Copy Message Only") {
                             copyToClipboard(entry.message)
                         }
-                        Button("Filtrar por tag '\(entry.tag)'") {
+                        Button("Filter by Tag '\(entry.tag)'") {
                             tagFilter = entry.tag
                         }
                     }

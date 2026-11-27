@@ -7,15 +7,22 @@ struct ApplicationsPanelView: View {
     let device: ADBDevice
 
     enum DisplayMode: String, CaseIterable, Identifiable {
-        case list = "Lista"
-        case grid = "Cuadrícula"
+        case list
+        case grid
         var id: String { rawValue }
     }
 
     enum FilterScope: String, CaseIterable, Identifiable {
-        case user = "Usuario"
-        case all = "Todas (Sistema)"
+        case user
+        case all
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .user: return String(localized: "User")
+            case .all: return String(localized: "All (System)")
+            }
+        }
     }
 
     @State private var displayMode: DisplayMode = .list
@@ -89,16 +96,16 @@ struct ApplicationsPanelView: View {
 
     private var topControlBar: some View {
         HStack(spacing: 12) {
-            Picker("Filtro", selection: $filterScope) {
+            Picker("Filter", selection: $filterScope) {
                 ForEach(FilterScope.allCases) { scope in
-                    Text(scope.rawValue).tag(scope)
+                    Text(scope.title).tag(scope)
                 }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
 
-            Picker("Vista", selection: $displayMode) {
+            Picker("View", selection: $displayMode) {
                 Image(systemName: "list.bullet").tag(DisplayMode.list)
                 Image(systemName: "square.grid.2x2").tag(DisplayMode.grid)
             }
@@ -112,15 +119,15 @@ struct ApplicationsPanelView: View {
             Button {
                 promptInstallAPK()
             } label: {
-                Label("Instalar APK…", systemImage: "plus.app")
+                Label("Install APK…", systemImage: "plus.app")
             }
             .buttonStyle(.borderedProminent)
-            .help("Instalar archivo .apk desde tu Mac (o arrástralo a la ventana)")
+            .help("Install an .apk file from your Mac (or drag it into the window)")
             .disabled(isPerformingAction)
 
             Spacer()
 
-            TextField("Buscar app o paquete", text: $searchText)
+            TextField("Search apps or packages", text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 190)
 
@@ -129,7 +136,7 @@ struct ApplicationsPanelView: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
             }
-            .help("Actualizar lista de apps")
+            .help("Refresh app list")
             .disabled(isLoading || isPerformingAction)
         }
         .padding(.horizontal, 14)
@@ -144,16 +151,16 @@ struct ApplicationsPanelView: View {
         if isLoading {
             VStack(spacing: 10) {
                 ProgressView()
-                Text("Obteniendo lista de paquetes…")
+                Text("Fetching package list…")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if filteredPackages.isEmpty {
             ContentUnavailableView(
-                "Sin aplicaciones",
+                "No Apps",
                 systemImage: "square.grid.2x2",
-                description: Text(searchText.isEmpty ? "No se encontraron paquetes instalados." : "Ningún paquete coincide con '\(searchText)'.")
+                description: Text(searchText.isEmpty ? String(localized: "No installed packages found.") : String(localized: "No packages match '\(searchText)'."))
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if displayMode == .list {
@@ -165,7 +172,7 @@ struct ApplicationsPanelView: View {
 
     private var listView: some View {
         Table(filteredPackages, selection: $selectedPackageID) {
-            TableColumn("Aplicación") { pkg in
+            TableColumn("Application") { pkg in
                 HStack(spacing: 10) {
                     Image(systemName: pkg.isSystemApp ? "gearshape.2.fill" : "app.fill")
                         .foregroundStyle(pkg.isSystemApp ? Color.secondary : Color.accentColor)
@@ -181,14 +188,14 @@ struct ApplicationsPanelView: View {
                 }
             }
 
-            TableColumn("Tipo") { pkg in
-                Text(pkg.isSystemApp ? "Sistema" : "Usuario")
+            TableColumn("Type") { pkg in
+                Text(pkg.isSystemApp ? String(localized: "System") : String(localized: "User"))
                     .font(.caption)
                     .foregroundStyle(pkg.isSystemApp ? .secondary : .primary)
             }
             .width(min: 70, ideal: 85, max: 100)
 
-            TableColumn("Ruta APK") { pkg in
+            TableColumn("APK Path") { pkg in
                 Text(pkg.apkPath ?? "--")
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
@@ -197,14 +204,14 @@ struct ApplicationsPanelView: View {
         }
         .contextMenu(forSelectionType: ADBAppPackage.ID.self) { selectedIDs in
             if let firstID = selectedIDs.first, let pkg = packages.first(where: { $0.id == firstID }) {
-                Button("Iniciar app") { Task { await launch(pkg) } }
-                Button("Forzar detención") { Task { await forceStop(pkg) } }
+                Button("Launch App") { Task { await launch(pkg) } }
+                Button("Force Stop") { Task { await forceStop(pkg) } }
                 Divider()
-                Button("Exportar APK al Mac…") { promptExportAPK(pkg) }
-                Button("Limpiar datos de app") { Task { await clearData(pkg) } }
+                Button("Export APK to Mac…") { promptExportAPK(pkg) }
+                Button("Clear App Data") { Task { await clearData(pkg) } }
                 Divider()
-                Button("Copiar nombre de paquete") { copyText(pkg.packageName) }
-                Button("Desinstalar", role: .destructive) { Task { await uninstall(pkg) } }
+                Button("Copy Package Name") { copyText(pkg.packageName) }
+                Button("Uninstall", role: .destructive) { Task { await uninstall(pkg) } }
             }
         }
         .overlay { dropZoneOverlay }
@@ -264,7 +271,7 @@ struct ApplicationsPanelView: View {
                     .strokeBorder(Color.accentColor, lineWidth: 3)
                     .background(Color.accentColor.opacity(0.08))
                     .overlay {
-                        Label("Soltar archivo .apk para instalar en el dispositivo", systemImage: "arrow.down.app.fill")
+                        Label("Drop an .apk file to install it on the device", systemImage: "arrow.down.app.fill")
                             .font(.title2.bold())
                             .padding()
                             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
@@ -286,7 +293,7 @@ struct ApplicationsPanelView: View {
                     Text(pkg.displayName)
                         .font(.headline)
                         .lineLimit(2)
-                    Text(pkg.isSystemApp ? "App del Sistema" : "App de Usuario")
+                    Text(pkg.isSystemApp ? String(localized: "System App") : String(localized: "User App"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -295,12 +302,12 @@ struct ApplicationsPanelView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 6) {
-                LabeledContent("Paquete", value: pkg.packageName)
-                    .contextMenu { Button("Copiar") { copyText(pkg.packageName) } }
+                LabeledContent("Package", value: pkg.packageName)
+                    .contextMenu { Button("Copy") { copyText(pkg.packageName) } }
 
                 if let details = selectedDetails {
                     if let vName = details.versionName {
-                        LabeledContent("Versión", value: "\(vName) (\(details.versionCode ?? "-"))")
+                        LabeledContent("Version", value: "\(vName) (\(details.versionCode ?? "-"))")
                     }
                     if let targetSdk = details.targetSdk {
                         LabeledContent("Target SDK", value: "API \(targetSdk)")
@@ -309,14 +316,14 @@ struct ApplicationsPanelView: View {
                         LabeledContent("Min SDK", value: "API \(minSdk)")
                     }
                     if let install = details.firstInstallTime {
-                        LabeledContent("Instalado", value: install)
+                        LabeledContent("Installed", value: install)
                     }
                     if let update = details.lastUpdateTime {
-                        LabeledContent("Actualizado", value: update)
+                        LabeledContent("Updated", value: update)
                     }
-                    LabeledContent("Permisos", value: "\(details.requestedPermissionsCount) solicitados")
+                    LabeledContent("Permissions", value: String(localized: "\(details.requestedPermissionsCount) requested"))
                     if let dataDir = details.dataDir {
-                        LabeledContent("Ruta Datos", value: dataDir)
+                        LabeledContent("Data Path", value: dataDir)
                             .lineLimit(1)
                     }
                 } else {
@@ -335,14 +342,14 @@ struct ApplicationsPanelView: View {
                     Button {
                         Task { await launch(pkg) }
                     } label: {
-                        Label("Iniciar", systemImage: "play.fill")
+                        Label("Start", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
                     }
 
                     Button {
                         Task { await forceStop(pkg) }
                     } label: {
-                        Label("Detener", systemImage: "stop.fill")
+                        Label("Stop", systemImage: "stop.fill")
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -350,14 +357,14 @@ struct ApplicationsPanelView: View {
                 Button {
                     promptExportAPK(pkg)
                 } label: {
-                    Label("Exportar APK al Mac…", systemImage: "square.and.arrow.down")
+                    Label("Export APK to Mac…", systemImage: "square.and.arrow.down")
                         .frame(maxWidth: .infinity)
                 }
 
                 Button {
                     Task { await clearData(pkg) }
                 } label: {
-                    Label("Limpiar Datos de App", systemImage: "eraser")
+                    Label("Clear App Data", systemImage: "eraser")
                         .frame(maxWidth: .infinity)
                 }
 
@@ -365,7 +372,7 @@ struct ApplicationsPanelView: View {
                     Button {
                         Task { await toggleEnable(pkg: pkg, currentlyEnabled: details.isEnabled) }
                     } label: {
-                        Label(details.isEnabled ? "Inhabilitar App" : "Habilitar App", systemImage: details.isEnabled ? "eye.slash" : "eye")
+                        Label(details.isEnabled ? String(localized: "Disable App") : String(localized: "Enable App"), systemImage: details.isEnabled ? "eye.slash" : "eye")
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -373,7 +380,7 @@ struct ApplicationsPanelView: View {
                 Button(role: .destructive) {
                     Task { await uninstall(pkg) }
                 } label: {
-                    Label("Desinstalar App", systemImage: "trash")
+                    Label("Uninstall App", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -451,7 +458,7 @@ struct ApplicationsPanelView: View {
         defer { isPerformingAction = false }
         do {
             try await workspace.client.launchApp(packageName: pkg.packageName, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = "App \(pkg.displayName) iniciada."
+            actionBanner = String(localized: "\(pkg.displayName) launched.")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -463,7 +470,7 @@ struct ApplicationsPanelView: View {
         defer { isPerformingAction = false }
         do {
             try await workspace.client.forceStopApp(packageName: pkg.packageName, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = "Proceso de \(pkg.displayName) detenido."
+            actionBanner = String(localized: "\(pkg.displayName) was stopped.")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -475,7 +482,7 @@ struct ApplicationsPanelView: View {
         defer { isPerformingAction = false }
         do {
             let out = try await workspace.client.clearAppData(packageName: pkg.packageName, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = "Datos limpiados: \(out.trimmingCharacters(in: .whitespacesAndNewlines))"
+            actionBanner = String(localized: "Data cleared: \(out.trimmingCharacters(in: .whitespacesAndNewlines))")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -493,7 +500,7 @@ struct ApplicationsPanelView: View {
                 deviceSerial: device.id
             )
             await loadPackageDetails(pkg: pkg)
-            actionBanner = currentlyEnabled ? "App inhabilitada." : "App habilitada."
+            actionBanner = currentlyEnabled ? String(localized: "App disabled.") : String(localized: "App enabled.")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -505,7 +512,7 @@ struct ApplicationsPanelView: View {
         defer { isPerformingAction = false }
         do {
             let out = try await workspace.client.uninstallPackage(packageName: pkg.packageName, keepData: false, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = "Desinstalación: \(out.trimmingCharacters(in: .whitespacesAndNewlines))"
+            actionBanner = String(localized: "Uninstall result: \(out.trimmingCharacters(in: .whitespacesAndNewlines))")
             selectedPackageID = nil
             selectedDetails = nil
             await loadPackages()
@@ -542,7 +549,7 @@ struct ApplicationsPanelView: View {
     private func installAPK(url: URL) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         isPerformingAction = true
-        actionBanner = "Instalando \(url.lastPathComponent)…"
+        actionBanner = String(localized: "Installing \(url.lastPathComponent)…")
         defer { isPerformingAction = false }
 
         do {
@@ -552,7 +559,7 @@ struct ApplicationsPanelView: View {
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            actionBanner = "Instalación completada: \(result.trimmingCharacters(in: .whitespacesAndNewlines))"
+            actionBanner = String(localized: "Installation complete: \(result.trimmingCharacters(in: .whitespacesAndNewlines))")
             await loadPackages()
         } catch {
             errorMessage = error.localizedDescription
@@ -561,7 +568,7 @@ struct ApplicationsPanelView: View {
 
     private func promptExportAPK(_ pkg: ADBAppPackage) {
         guard let remoteAPK = pkg.apkPath else {
-            errorMessage = "No se localizó la ruta física del archivo APK en el dispositivo."
+            errorMessage = String(localized: "Could not locate the APK file path on the device.")
             return
         }
 
@@ -579,7 +586,7 @@ struct ApplicationsPanelView: View {
     private func exportAPK(remotePath: String, to localURL: URL) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         isPerformingAction = true
-        actionBanner = "Descargando APK al Mac…"
+        actionBanner = String(localized: "Downloading APK to Mac…")
         defer { isPerformingAction = false }
 
         do {
@@ -589,7 +596,7 @@ struct ApplicationsPanelView: View {
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            actionBanner = "APK guardado en \(localURL.lastPathComponent)"
+            actionBanner = String(localized: "APK saved to \(localURL.lastPathComponent)")
         } catch {
             errorMessage = error.localizedDescription
         }

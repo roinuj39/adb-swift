@@ -57,7 +57,7 @@ struct PerformancePanelView: View {
                 isMonitoring.toggle()
             } label: {
                 Label(
-                    isMonitoring ? "Pausar Telemetría" : "Reanudar Telemetría",
+                    isMonitoring ? "Pause Telemetry" : "Resume Telemetry",
                     systemImage: isMonitoring ? "pause.fill" : "play.fill"
                 )
             }
@@ -68,7 +68,7 @@ struct PerformancePanelView: View {
                 samples.removeAll()
                 previousTicks = nil
             } label: {
-                Label("Reiniciar Gráficas", systemImage: "trash")
+                Label("Reset Charts", systemImage: "trash")
             }
 
             Spacer()
@@ -78,7 +78,7 @@ struct PerformancePanelView: View {
                     Circle()
                         .fill(.green)
                         .frame(width: 8, height: 8)
-                    Text("Muestreo en vivo (1 Hz)")
+                    Text("Live sampling (1 Hz)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -94,15 +94,15 @@ struct PerformancePanelView: View {
     private var summaryCardsRow: some View {
         HStack(spacing: 14) {
             metricCard(
-                title: "Uso de CPU",
+                title: "CPU Usage",
                 value: latestSample.map { String(format: "%.1f%%", $0.cpuPercent) } ?? "--",
-                subtitle: "Load avg: \(latestSample?.loadAverage ?? "-")",
+                subtitle: String(localized: "Load avg: \(latestSample?.loadAverage ?? "-")"),
                 symbol: "cpu",
                 tint: .blue
             )
 
             metricCard(
-                title: "Memoria RAM Activa",
+                title: "Active RAM",
                 value: latestSample.map { String(format: "%.1f%%", $0.memoryPercent) } ?? "--",
                 subtitle: latestSample.map {
                     "\(ByteCountFormatter.string(fromByteCount: $0.memoryUsedBytes, countStyle: .memory)) / \(ByteCountFormatter.string(fromByteCount: $0.memoryTotalBytes, countStyle: .memory))"
@@ -112,9 +112,9 @@ struct PerformancePanelView: View {
             )
 
             metricCard(
-                title: "Temperatura Batería",
+                title: "Battery Temperature",
                 value: latestSample?.batteryTempCelsius.map { String(format: "%.1f °C", $0) } ?? "--",
-                subtitle: "Sensor térmico del sistema",
+                subtitle: String(localized: "System thermal sensor"),
                 symbol: "thermometer.medium",
                 tint: .orange
             )
@@ -122,7 +122,7 @@ struct PerformancePanelView: View {
     }
 
     private func metricCard(
-        title: String,
+        title: LocalizedStringKey,
         value: String,
         subtitle: String,
         symbol: String,
@@ -152,7 +152,7 @@ struct PerformancePanelView: View {
     private var cpuChartSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Carga Global de CPU (%)", systemImage: "waveform.path.ecg")
+                Label("Overall CPU Load (%)", systemImage: "waveform.path.ecg")
                     .font(.headline)
                 Spacer()
                 if let latest = latestSample {
@@ -164,7 +164,7 @@ struct PerformancePanelView: View {
 
             Chart(samples) { point in
                 AreaMark(
-                    x: .value("Tiempo", point.timestamp),
+                    x: .value("Time", point.timestamp),
                     y: .value("CPU %", point.cpuPercent)
                 )
                 .foregroundStyle(
@@ -177,7 +177,7 @@ struct PerformancePanelView: View {
                 .interpolationMethod(.catmullRom)
 
                 LineMark(
-                    x: .value("Tiempo", point.timestamp),
+                    x: .value("Time", point.timestamp),
                     y: .value("CPU %", point.cpuPercent)
                 )
                 .foregroundStyle(.blue)
@@ -204,7 +204,7 @@ struct PerformancePanelView: View {
     private var memoryChartSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Uso de Memoria RAM (%)", systemImage: "memorychip.fill")
+                Label("RAM Usage (%)", systemImage: "memorychip.fill")
                     .font(.headline)
                 Spacer()
                 if let latest = latestSample {
@@ -216,7 +216,7 @@ struct PerformancePanelView: View {
 
             Chart(samples) { point in
                 AreaMark(
-                    x: .value("Tiempo", point.timestamp),
+                    x: .value("Time", point.timestamp),
                     y: .value("RAM %", point.memoryPercent)
                 )
                 .foregroundStyle(
@@ -229,7 +229,7 @@ struct PerformancePanelView: View {
                 .interpolationMethod(.catmullRom)
 
                 LineMark(
-                    x: .value("Tiempo", point.timestamp),
+                    x: .value("Time", point.timestamp),
                     y: .value("RAM %", point.memoryPercent)
                 )
                 .foregroundStyle(.purple)

@@ -63,7 +63,7 @@ struct BugreportPanelView: View {
             if isLoading {
                 VStack(spacing: 12) {
                     ProgressView().controlSize(.large)
-                    Text("Recopilando diagnóstico del sistema desde \(device.displayName)…")
+                    Text("Collecting system diagnostics from \(device.displayName)…")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -78,7 +78,7 @@ struct BugreportPanelView: View {
                     .frame(minWidth: 220, maxWidth: 280)
 
                     ScrollView {
-                        Text(filteredContent.isEmpty ? "Sin líneas coincidentes." : filteredContent)
+                        Text(filteredContent.isEmpty ? String(localized: "No matching lines.") : filteredContent)
                             .font(.system(size: 12, design: .monospaced))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(16)
@@ -98,14 +98,14 @@ struct BugreportPanelView: View {
             Button {
                 Task { await loadDiagnostics() }
             } label: {
-                Label("Actualizar Diagnóstico", systemImage: "arrow.clockwise")
+                Label("Refresh Diagnostics", systemImage: "arrow.clockwise")
             }
             .disabled(isLoading)
 
             Button {
                 promptExportFullBugreportZip()
             } label: {
-                Label("Exportar Bugreport Completo (.zip)…", systemImage: "archivebox")
+                Label("Export Full Bugreport (.zip)…", systemImage: "archivebox")
             }
             .buttonStyle(.borderedProminent)
             .disabled(isGeneratingZip)
@@ -114,15 +114,15 @@ struct BugreportPanelView: View {
                 Button {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(section.content, forType: .string)
-                    statusBanner = "Sección '\(section.title)' copiada al portapapeles."
+                    statusBanner = String(localized: "Section '\(section.title)' copied to the clipboard.")
                 } label: {
-                    Label("Copiar Sección", systemImage: "doc.on.doc")
+                    Label("Copy Section", systemImage: "doc.on.doc")
                 }
             }
 
             Spacer()
 
-            TextField("Filtrar líneas de esta sección…", text: $searchText)
+            TextField("Filter lines in this section…", text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 220)
         }
@@ -170,7 +170,7 @@ struct BugreportPanelView: View {
     private func generateZip(at destinationURL: URL) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         isGeneratingZip = true
-        statusBanner = "Generando adb bugreport (esto puede tardar 1-2 minutos en el dispositivo)…"
+        statusBanner = String(localized: "Generating adb bugreport (this may take 1–2 minutes on the device)…")
         defer { isGeneratingZip = false }
 
         do {
@@ -179,7 +179,7 @@ struct BugreportPanelView: View {
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            statusBanner = "Bugreport guardado en \(destinationURL.lastPathComponent)"
+            statusBanner = String(localized: "Bugreport saved to \(destinationURL.lastPathComponent)")
         } catch {
             errorMessage = error.localizedDescription
             statusBanner = nil

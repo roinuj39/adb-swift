@@ -38,7 +38,7 @@ struct ScreencastPanelView: View {
             HStack(spacing: 12) {
                 Toggle(isOn: $isLiveMirrorActive) {
                     Label(
-                        isLiveMirrorActive ? "Espejo en Vivo Activo" : "Activar Espejo Integrado",
+                        isLiveMirrorActive ? "Live Mirror On" : "Turn On Built-in Mirror",
                         systemImage: isLiveMirrorActive ? "dot.radiowaves.left.and.right" : "play.tv"
                     )
                 }
@@ -50,11 +50,11 @@ struct ScreencastPanelView: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .help("Refrescar fotograma")
+                .help("Refresh Frame")
 
                 Spacer()
 
-                Text("Haz clic sobre la pantalla para enviar Toques (Tap) en tiempo real")
+                Text("Click the screen to send taps in real time")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -92,7 +92,7 @@ struct ScreencastPanelView: View {
                 } else {
                     VStack(spacing: 12) {
                         ProgressView()
-                        Text("Obteniendo imagen de pantalla…")
+                        Text("Getting screen image…")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -108,7 +108,7 @@ struct ScreencastPanelView: View {
                 Button {
                     triggerKey(.back)
                 } label: {
-                    Label("Atrás", systemImage: "chevron.backward")
+                    Label("Back", systemImage: "chevron.backward")
                         .frame(minWidth: 70)
                 }
                 .buttonStyle(.borderedProminent)
@@ -125,7 +125,7 @@ struct ScreencastPanelView: View {
                 Button {
                     triggerKey(.appSwitch)
                 } label: {
-                    Label("Recientes", systemImage: "square.on.square")
+                    Label("Recents", systemImage: "square.on.square")
                         .frame(minWidth: 85)
                 }
                 .buttonStyle(.borderedProminent)
@@ -138,14 +138,14 @@ struct ScreencastPanelView: View {
                 } label: {
                     Image(systemName: "speaker.wave.1.fill")
                 }
-                .help("Bajar Volumen")
+                .help("Volume Down")
 
                 Button {
                     triggerKey(.volumeUp)
                 } label: {
                     Image(systemName: "speaker.wave.3.fill")
                 }
-                .help("Subir Volumen")
+                .help("Volume Up")
 
                 Button {
                     triggerKey(.power)
@@ -153,7 +153,7 @@ struct ScreencastPanelView: View {
                     Image(systemName: "power")
                 }
                 .tint(.red)
-                .help("Botón Power / Bloquear")
+                .help("Power / Lock Button")
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -186,7 +186,7 @@ struct ScreencastPanelView: View {
 
                 Divider()
 
-                DisclosureGroup("Ajustes Avanzados de scrcpy", isExpanded: $isShowingScrcpyConfig) {
+                DisclosureGroup("Advanced scrcpy Settings", isExpanded: $isShowingScrcpyConfig) {
                     scrcpyParametersForm
                         .padding(.top, 10)
                 }
@@ -202,7 +202,7 @@ struct ScreencastPanelView: View {
     private var scrcpyHeaderCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Ventana Externa scrcpy", systemImage: "tv.and.mediabox")
+                Label("External scrcpy Window", systemImage: "tv.and.mediabox")
                     .font(.headline)
                 Spacer()
                 Text("\(mirroring.options.maxFPS) FPS")
@@ -217,7 +217,7 @@ struct ScreencastPanelView: View {
                     mirroring.toggleMirroring(workspace: workspace)
                 } label: {
                     Label(
-                        mirroring.isMirroring ? "Detener Mirroring" : "Iniciar Mirroring (⇧⌘M)",
+                        mirroring.isMirroring ? "Stop Mirroring" : "Start Mirroring (⇧⌘M)",
                         systemImage: mirroring.isMirroring ? "stop.circle.fill" : "play.rectangle.on.rectangle.fill"
                     )
                         .frame(maxWidth: .infinity)
@@ -225,7 +225,7 @@ struct ScreencastPanelView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
             } else {
-                Text("Instala scrcpy ('brew install scrcpy') para abrir la ventana externa de baja latencia.")
+                Text("Install scrcpy ('brew install scrcpy') to open the low-latency external window.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -236,37 +236,37 @@ struct ScreencastPanelView: View {
 
     private var navigationAndStatusBarSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Navegación y Sistema", systemImage: "hand.tap.fill")
+            Label("Navigation and System", systemImage: "hand.tap.fill")
                 .font(.subheadline.weight(.semibold))
 
             HStack(spacing: 8) {
-                remoteActionTile("Atrás", symbol: "chevron.backward", prominent: true) {
+                remoteActionTile(String(localized: "Back"), symbol: "chevron.backward", prominent: true) {
                     triggerKey(.back)
                 }
-                remoteActionTile("Inicio", symbol: "house.fill", prominent: true) {
+                remoteActionTile(String(localized: "Home"), symbol: "house.fill", prominent: true) {
                     triggerKey(.home)
                 }
-                remoteActionTile("Recientes", symbol: "square.stack.3d.Forward.dottedline", prominent: true) {
+                remoteActionTile(String(localized: "Recents"), symbol: "square.stack.3d.Forward.dottedline", prominent: true) {
                     triggerKey(.appSwitch)
                 }
             }
 
             HStack(spacing: 8) {
-                remoteActionTile("Notificaciones", symbol: "bell.badge.fill") {
+                remoteActionTile(String(localized: "Notifications"), symbol: "bell.badge.fill") {
                     Task {
                         guard let adbPath = workspace.settings.resolvedADBPath else { return }
                         try? await workspace.client.expandNotificationsPanel(adbPath: adbPath, deviceSerial: device.id)
                         await delayedRefreshFrame()
                     }
                 }
-                remoteActionTile("Quick Settings", symbol: "switch.2") {
+                remoteActionTile(String(localized: "Quick Settings"), symbol: "switch.2") {
                     Task {
                         guard let adbPath = workspace.settings.resolvedADBPath else { return }
                         try? await workspace.client.expandQuickSettingsPanel(adbPath: adbPath, deviceSerial: device.id)
                         await delayedRefreshFrame()
                     }
                 }
-                remoteActionTile("Cerrar Barra", symbol: "chevron.up.2") {
+                remoteActionTile(String(localized: "Close Bar"), symbol: "chevron.up.2") {
                     Task {
                         guard let adbPath = workspace.settings.resolvedADBPath else { return }
                         try? await workspace.client.collapseStatusBar(adbPath: adbPath, deviceSerial: device.id)
@@ -281,7 +281,7 @@ struct ScreencastPanelView: View {
 
     private var dpadAndSwipesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("D-Pad y Gestos Swipe", systemImage: "dpad.fill")
+            Label("D-Pad and Swipe Gestures", systemImage: "dpad.fill")
                 .font(.subheadline.weight(.semibold))
 
             HStack(spacing: 16) {
@@ -298,17 +298,17 @@ struct ScreencastPanelView: View {
 
                 // Quick Swipes on Screen
                 VStack(spacing: 6) {
-                    remoteActionTile("Swipe Arriba (Scroll)", symbol: "arrow.up.circle") {
+                    remoteActionTile(String(localized: "Swipe Up (Scroll)"), symbol: "arrow.up.circle") {
                         performQuickSwipe(dx: 0, dy: -650)
                     }
-                    remoteActionTile("Swipe Abajo", symbol: "arrow.down.circle") {
+                    remoteActionTile(String(localized: "Swipe Down"), symbol: "arrow.down.circle") {
                         performQuickSwipe(dx: 0, dy: 650)
                     }
                     HStack(spacing: 6) {
-                        remoteActionTile("Swipe Izq", symbol: "arrow.left.circle") {
+                        remoteActionTile(String(localized: "Swipe Left"), symbol: "arrow.left.circle") {
                             performQuickSwipe(dx: -500, dy: 0)
                         }
-                        remoteActionTile("Swipe Der", symbol: "arrow.right.circle") {
+                        remoteActionTile(String(localized: "Swipe Right"), symbol: "arrow.right.circle") {
                             performQuickSwipe(dx: 500, dy: 0)
                         }
                     }
@@ -321,7 +321,7 @@ struct ScreencastPanelView: View {
 
     private var volumePowerAndMediaSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Energía, Volumen y Multimedia", systemImage: "speaker.wave.2.bubble.fill")
+            Label("Power, Volume and Media", systemImage: "speaker.wave.2.bubble.fill")
                 .font(.subheadline.weight(.semibold))
 
             LazyVGrid(
@@ -351,17 +351,17 @@ struct ScreencastPanelView: View {
 
     private var quickTextInputSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Entrada de Texto y Teclas", systemImage: "keyboard.fill")
+            Label("Text Input and Keys", systemImage: "keyboard.fill")
                 .font(.subheadline.weight(.semibold))
 
             HStack(spacing: 6) {
-                TextField("Escribir en el teléfono…", text: $quickTextInput)
+                TextField("Type on the phone…", text: $quickTextInput)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit {
                         sendTextToDevice()
                     }
 
-                Button("Enviar") {
+                Button("Send") {
                     sendTextToDevice()
                 }
                 .buttonStyle(.borderedProminent)

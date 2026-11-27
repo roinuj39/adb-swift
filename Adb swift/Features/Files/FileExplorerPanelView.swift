@@ -76,19 +76,19 @@ struct FileExplorerPanelView: View {
         .sheet(item: $previewItem) { item in
             filePreviewSheet(item: item)
         }
-        .alert("Nueva Carpeta", isPresented: $isShowingNewFolderDialog) {
-            TextField("Nombre de carpeta", text: $newFolderName)
-            Button("Crear") {
+        .alert("New Folder", isPresented: $isShowingNewFolderDialog) {
+            TextField("Folder name", text: $newFolderName)
+            Button("Create") {
                 Task { await createFolder() }
             }
-            Button("Cancelar", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         }
-        .alert("Renombrar", isPresented: $isShowingRenameDialog) {
-            TextField("Nuevo nombre", text: $renameNewName)
-            Button("Renombrar") {
+        .alert("Rename", isPresented: $isShowingRenameDialog) {
+            TextField("New name", text: $renameNewName)
+            Button("Rename") {
                 Task { await executeRename() }
             }
-            Button("Cancelar", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         }
     }
 
@@ -101,12 +101,12 @@ struct FileExplorerPanelView: View {
             } label: {
                 Image(systemName: "arrow.up")
             }
-            .help("Subir un nivel")
+            .help("Go Up One Level")
             .disabled(currentPath == "/" || isLoading)
 
             quickPathsMenu
 
-            TextField("Ruta", text: $pathInput)
+            TextField("Path", text: $pathInput)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit {
                     navigateTo(path: pathInput)
@@ -126,23 +126,23 @@ struct FileExplorerPanelView: View {
                 newFolderName = ""
                 isShowingNewFolderDialog = true
             } label: {
-                Label("Nueva Carpeta", systemImage: "folder.badge.plus")
+                Label("New Folder", systemImage: "folder.badge.plus")
             }
             .disabled(isLoading || isTransferring)
 
             Button {
                 promptUploadFiles()
             } label: {
-                Label("Subir…", systemImage: "arrow.up.doc")
+                Label("Upload…", systemImage: "arrow.up.doc")
             }
-            .help("Subir archivo desde el Mac (o arrastra archivos a la ventana)")
+            .help("Upload a file from your Mac (or drag files into the window)")
             .disabled(isLoading || isTransferring)
 
             if let item = selectedItem {
                 Button {
                     promptDownloadFile(item: item)
                 } label: {
-                    Label("Descargar", systemImage: "arrow.down.doc")
+                    Label("Download", systemImage: "arrow.down.doc")
                 }
                 .disabled(isTransferring)
             }
@@ -152,10 +152,10 @@ struct FileExplorerPanelView: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
             }
-            .help("Actualizar lista")
+            .help("Refresh List")
             .disabled(isLoading)
 
-            TextField("Filtrar", text: $searchText)
+            TextField("Filter", text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 140)
         }
@@ -166,12 +166,12 @@ struct FileExplorerPanelView: View {
 
     private var quickPathsMenu: some View {
         Menu {
-            Button("/sdcard (Almacenamiento)") { navigateTo(path: "/sdcard") }
+            Button("/sdcard (Storage)") { navigateTo(path: "/sdcard") }
             Button("/sdcard/Download") { navigateTo(path: "/sdcard/Download") }
             Button("/sdcard/DCIM") { navigateTo(path: "/sdcard/DCIM") }
             Button("/data/local/tmp") { navigateTo(path: "/data/local/tmp") }
             Divider()
-            Button("/ (Raíz)") { navigateTo(path: "/") }
+            Button("/ (Root)") { navigateTo(path: "/") }
             Button("/system") { navigateTo(path: "/system") }
             Button("/data") { navigateTo(path: "/data") }
         } label: {
@@ -179,7 +179,7 @@ struct FileExplorerPanelView: View {
         }
         .menuStyle(.borderlessButton)
         .frame(width: 24)
-        .help("Carpetas rápidas")
+        .help("Quick Folders")
     }
 
     // MARK: - Table Area
@@ -189,21 +189,21 @@ struct FileExplorerPanelView: View {
             if isLoading {
                 VStack(spacing: 10) {
                     ProgressView()
-                    Text("Cargando \(currentPath)…")
+                    Text("Loading \(currentPath)…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if filteredItems.isEmpty {
                 ContentUnavailableView(
-                    searchText.isEmpty ? "Carpeta vacía" : "Sin resultados",
+                    searchText.isEmpty ? String(localized: "Empty Folder") : String(localized: "No Results"),
                     systemImage: "folder",
-                    description: Text(searchText.isEmpty ? "Esta carpeta no contiene archivos o requiere permisos root." : "Ningún archivo coincide con '\(searchText)'.")
+                    description: Text(searchText.isEmpty ? String(localized: "This folder has no files or requires root permissions.") : String(localized: "No files match '\(searchText)'."))
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Table(filteredItems, selection: $selectedItemID, sortOrder: $sortOrder) {
-                    TableColumn("Nombre", value: \.name) { item in
+                    TableColumn("Name", value: \.name) { item in
                         HStack(spacing: 8) {
                             Image(systemName: item.systemIconName)
                                 .foregroundStyle(item.isDirectory ? Color.accentColor : Color.secondary)
@@ -219,28 +219,28 @@ struct FileExplorerPanelView: View {
                         }
                     }
 
-                    TableColumn("Tamaño", value: \.sizeBytes) { item in
+                    TableColumn("Size", value: \.sizeBytes) { item in
                         Text(item.isDirectory ? "--" : ByteCountFormatter.string(fromByteCount: item.sizeBytes, countStyle: .file))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                     .width(min: 80, ideal: 100, max: 130)
 
-                    TableColumn("Permisos", value: \.permissions) { item in
+                    TableColumn("Permissions", value: \.permissions) { item in
                         Text(item.permissions)
                             .font(.caption.monospaced())
                             .foregroundStyle(.secondary)
                     }
                     .width(min: 100, ideal: 120, max: 140)
 
-                    TableColumn("Usuario:Grupo") { item in
+                    TableColumn("User:Group") { item in
                         Text("\(item.owner):\(item.group)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     .width(min: 100, ideal: 120, max: 150)
 
-                    TableColumn("Fecha", value: \.modificationDate) { item in
+                    TableColumn("Date", value: \.modificationDate) { item in
                         Text(item.modificationDate)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -250,28 +250,28 @@ struct FileExplorerPanelView: View {
                 .contextMenu(forSelectionType: ADBFileItem.ID.self) { selectedIDs in
                     if let firstID = selectedIDs.first, let item = items.first(where: { $0.id == firstID }) {
                         if item.isDirectory {
-                            Button("Abrir carpeta") {
+                            Button("Open Folder") {
                                 navigateTo(path: item.path)
                             }
                         } else {
-                            Button("Vista previa") {
+                            Button("Preview") {
                                 openPreview(for: item)
                             }
-                            Button("Descargar al Mac…") {
+                            Button("Download to Mac…") {
                                 promptDownloadFile(item: item)
                             }
                         }
                         Divider()
-                        Button("Renombrar…") {
+                        Button("Rename…") {
                             renameTarget = item
                             renameNewName = item.name
                             isShowingRenameDialog = true
                         }
-                        Button("Copiar ruta") {
+                        Button("Copy Path") {
                             copyText(item.path)
                         }
                         Divider()
-                        Button("Eliminar", role: .destructive) {
+                        Button("Delete", role: .destructive) {
                             Task { await deleteItem(item) }
                         }
                     }
@@ -292,7 +292,7 @@ struct FileExplorerPanelView: View {
                     .strokeBorder(Color.accentColor, lineWidth: 3)
                     .background(Color.accentColor.opacity(0.08))
                     .overlay {
-                        Label("Soltar para subir a \(currentPath)", systemImage: "arrow.down.doc.fill")
+                        Label("Drop to upload to \(currentPath)", systemImage: "arrow.down.doc.fill")
                             .font(.title2.bold())
                             .padding()
                             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
@@ -314,7 +314,7 @@ struct FileExplorerPanelView: View {
                     Text(item.name)
                         .font(.headline)
                         .lineLimit(2)
-                    Text(item.isDirectory ? "Carpeta" : ByteCountFormatter.string(fromByteCount: item.sizeBytes, countStyle: .file))
+                    Text(item.isDirectory ? String(localized: "Folder") : ByteCountFormatter.string(fromByteCount: item.sizeBytes, countStyle: .file))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -323,13 +323,13 @@ struct FileExplorerPanelView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 8) {
-                LabeledContent("Ruta", value: item.path)
-                    .contextMenu { Button("Copiar") { copyText(item.path) } }
-                LabeledContent("Permisos", value: item.permissions)
-                LabeledContent("Propietario", value: "\(item.owner):\(item.group)")
-                LabeledContent("Modificación", value: item.modificationDate)
+                LabeledContent("Path", value: item.path)
+                    .contextMenu { Button("Copy") { copyText(item.path) } }
+                LabeledContent("Permissions", value: item.permissions)
+                LabeledContent("Owner", value: "\(item.owner):\(item.group)")
+                LabeledContent("Modified", value: item.modificationDate)
                 if let target = item.linkTarget {
-                    LabeledContent("Apunta a", value: target)
+                    LabeledContent("Points To", value: target)
                 }
             }
             .font(.caption)
@@ -341,21 +341,21 @@ struct FileExplorerPanelView: View {
                     Button {
                         navigateTo(path: item.path)
                     } label: {
-                        Label("Entrar a Carpeta", systemImage: "folder.fill")
+                        Label("Open Folder", systemImage: "folder.fill")
                             .frame(maxWidth: .infinity)
                     }
                 } else {
                     Button {
                         openPreview(for: item)
                     } label: {
-                        Label("Vista Previa", systemImage: "eye")
+                        Label("Preview", systemImage: "eye")
                             .frame(maxWidth: .infinity)
                     }
 
                     Button {
                         promptDownloadFile(item: item)
                     } label: {
-                        Label("Descargar al Mac…", systemImage: "arrow.down.doc")
+                        Label("Download to Mac…", systemImage: "arrow.down.doc")
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -365,14 +365,14 @@ struct FileExplorerPanelView: View {
                     renameNewName = item.name
                     isShowingRenameDialog = true
                 } label: {
-                    Label("Renombrar…", systemImage: "pencil")
+                    Label("Rename…", systemImage: "pencil")
                         .frame(maxWidth: .infinity)
                 }
 
                 Button(role: .destructive) {
                     Task { await deleteItem(item) }
                 } label: {
-                    Label("Eliminar", systemImage: "trash")
+                    Label("Delete", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -392,7 +392,7 @@ struct FileExplorerPanelView: View {
             Group {
                 if let previewErrorMessage {
                     ContentUnavailableView(
-                        "No se pudo previsualizar",
+                        "Unable to Preview",
                         systemImage: "exclamationmark.triangle",
                         description: Text(previewErrorMessage)
                     )
@@ -405,7 +405,7 @@ struct FileExplorerPanelView: View {
                     }
                 } else if let text = previewTextContent {
                     ScrollView {
-                        Text(text.isEmpty ? "(Archivo vacío)" : text)
+                        Text(text.isEmpty ? String(localized: "(Empty file)") : text)
                             .font(.system(.body, design: .monospaced))
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -414,7 +414,7 @@ struct FileExplorerPanelView: View {
                 } else {
                     VStack(spacing: 10) {
                         ProgressView()
-                        Text("Cargando vista previa…")
+                        Text("Loading preview…")
                             .font(.caption)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -423,7 +423,7 @@ struct FileExplorerPanelView: View {
             .navigationTitle(item.name)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Cerrar") {
+                    Button("Close") {
                         previewItem = nil
                         previewTextContent = nil
                         previewImageData = nil
@@ -434,7 +434,7 @@ struct FileExplorerPanelView: View {
                     Button {
                         promptDownloadFile(item: item)
                     } label: {
-                        Label("Descargar", systemImage: "arrow.down.doc")
+                        Label("Download", systemImage: "arrow.down.doc")
                     }
                 }
             }
@@ -578,7 +578,7 @@ struct FileExplorerPanelView: View {
         }
 
         for url in urls {
-            transferStatusMessage = "Subiendo \(url.lastPathComponent) a \(currentPath)…"
+            transferStatusMessage = String(localized: "Uploading \(url.lastPathComponent) to \(currentPath)…")
             do {
                 try await workspace.client.pushFile(
                     localURL: url,
@@ -608,7 +608,7 @@ struct FileExplorerPanelView: View {
     private func downloadFile(item: ADBFileItem, to localURL: URL) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         isTransferring = true
-        transferStatusMessage = "Descargando \(item.name)…"
+        transferStatusMessage = String(localized: "Downloading \(item.name)…")
         defer {
             isTransferring = false
             transferStatusMessage = nil
@@ -640,7 +640,7 @@ struct FileExplorerPanelView: View {
                     if NSImage(data: data) != nil {
                         self.previewImageData = data
                     } else {
-                        self.previewErrorMessage = "El archivo no pudo decodificarse como imagen."
+                        self.previewErrorMessage = String(localized: "The file could not be decoded as an image.")
                     }
                 } else {
                     let text = try await workspace.client.readFileSnippet(at: item.path, adbPath: adbPath, deviceSerial: device.id)

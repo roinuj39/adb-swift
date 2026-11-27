@@ -78,17 +78,17 @@ final class ScrcpyCompanionOverlayManager {
     func startMirroring(workspace: ADBWorkspaceState) {
         startMonitoring(workspace: workspace)
         guard let device = Self.activeDevice(in: workspace) else {
-            lastError = "Conecta y autoriza un dispositivo Android para iniciar el mirroring."
+            lastError = String(localized: "Connect and authorize an Android device to start mirroring.")
             return
         }
         guard let adbPath = workspace.settings.resolvedADBPath else {
-            lastError = "No se encontró adb. Configura su ruta en Ajustes."
+            lastError = String(localized: "adb not found. Set its path in Settings.")
             return
         }
         guard let scrcpyPath = workspace.settings.resolvedScrcpyPath else {
             // ponytail: fallback is the built-in screenshot mirror; scrcpy is the real thing.
             workspace.selectedPanel = .screencast
-            lastError = "Para un mirroring fluido instala scrcpy con 'brew install scrcpy'. Mientras tanto se abrió el espejo integrado."
+            lastError = String(localized: "For smooth mirroring, install scrcpy with 'brew install scrcpy'. The built-in mirror was opened in the meantime.")
             return
         }
         let options = device.isWireless ? wifiOptions : usbOptions
@@ -140,12 +140,12 @@ final class ScrcpyCompanionOverlayManager {
 
     func startClipboardSync(workspace: ADBWorkspaceState) {
         guard let device = Self.activeDevice(in: workspace) else {
-            lastError = "Conecta y autoriza un dispositivo Android para sincronizar el clipboard."
+            lastError = String(localized: "Connect and authorize an Android device to sync the clipboard.")
             return
         }
         guard let adbPath = workspace.settings.resolvedADBPath,
               let scrcpyPath = workspace.settings.resolvedScrcpyPath else {
-            lastError = "La sincronización del clipboard necesita adb y scrcpy ('brew install scrcpy')."
+            lastError = String(localized: "Clipboard sync requires adb and scrcpy ('brew install scrcpy').")
             return
         }
 
@@ -153,7 +153,7 @@ final class ScrcpyCompanionOverlayManager {
         bridge = ClipboardBridge(adbPath: adbPath, serial: device.id) { [weak self] reason in
             guard let self, self.clipboardBridge === bridge else { return }
             self.clipboardBridge = nil
-            if let reason { self.lastError = "Sincronización del clipboard detenida: \(reason)" }
+            if let reason { self.lastError = String(localized: "Clipboard sync stopped: \(reason)") }
         }
         clipboardBridge = bridge
         let client = workspace.client
@@ -281,7 +281,7 @@ struct MirroringOptionsForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Resolución máx.", selection: $options.maxSize) {
+            Picker("Max Resolution", selection: $options.maxSize) {
                 Text("Original").tag(0)
                 Text("1920 px").tag(1920)
                 Text("1280 px").tag(1280)
@@ -295,27 +295,27 @@ struct MirroringOptionsForm: View {
                 Text("24 Mbps").tag(24)
             }
 
-            Picker("FPS máx.", selection: $options.maxFPS) {
+            Picker("Max FPS", selection: $options.maxFPS) {
                 Text("30 FPS").tag(30)
                 Text("60 FPS").tag(60)
                 Text("120 FPS").tag(120)
             }
 
-            Picker("Anti-tirones", selection: $options.videoBufferMs) {
-                Text("Off (mínima latencia)").tag(0)
+            Picker("Anti-Stutter", selection: $options.videoBufferMs) {
+                Text("Off (lowest latency)").tag(0)
                 Text("50 ms").tag(50)
                 Text("100 ms").tag(100)
                 Text("200 ms").tag(200)
             }
-            .help("Buffer de video: agrega un retraso fijo pero elimina los tirones causados por picos de Wi-Fi.")
+            .help("Video buffer: adds a fixed delay but removes stutter caused by Wi-Fi spikes.")
 
             Divider()
 
-            Toggle("Siempre visible", isOn: $options.alwaysOnTop)
-            Toggle("Reenviar audio del teléfono", isOn: $options.forwardAudio)
-            Toggle("Mantener pantalla activa", isOn: $options.stayAwake)
-            Toggle("Apagar pantalla física", isOn: $options.turnScreenOff)
-            Toggle("Mostrar toques", isOn: $options.showTouches)
+            Toggle("Always on Top", isOn: $options.alwaysOnTop)
+            Toggle("Forward Phone Audio", isOn: $options.forwardAudio)
+            Toggle("Keep Screen Awake", isOn: $options.stayAwake)
+            Toggle("Turn Off Physical Screen", isOn: $options.turnScreenOff)
+            Toggle("Show Touches", isOn: $options.showTouches)
         }
     }
 }
@@ -326,10 +326,10 @@ private struct MirroringSettingsPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Ajustes de Mirroring")
+                Text("Mirroring Settings")
                     .font(.headline)
                 Spacer()
-                Label(manager.isWirelessTarget ? "Perfil Wi-Fi" : "Perfil USB",
+                Label(manager.isWirelessTarget ? "Wi-Fi Profile" : "USB Profile",
                       systemImage: manager.isWirelessTarget ? "wifi" : "cable.connector")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 6)
@@ -339,17 +339,17 @@ private struct MirroringSettingsPopover: View {
 
             MirroringOptionsForm(options: $manager.options)
 
-            Text("Wi-Fi y USB guardan ajustes por separado. Los cambios se aplican al reiniciar la sesión.")
+            Text("Wi-Fi and USB keep separate settings. Changes apply when the session restarts.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             HStack {
-                Button("Recomendados") {
+                Button("Recommended") {
                     manager.options = .recommended(wireless: manager.isWirelessTarget)
                 }
                 .disabled(manager.options == .recommended(wireless: manager.isWirelessTarget))
                 Spacer()
-                Button("Aplicar y reiniciar") {
+                Button("Apply and Restart") {
                     manager.restartMirroring()
                 }
                 .buttonStyle(.borderedProminent)
@@ -380,10 +380,10 @@ private struct ScrcpyDockedToolbarView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(manager.isCollapsed ? "Mostrar controles" : "Ocultar controles")
-            .accessibilityLabel(manager.isCollapsed ? "Mostrar controles" : "Ocultar controles")
+            .help(manager.isCollapsed ? "Show Controls" : "Hide Controls")
+            .accessibilityLabel(manager.isCollapsed ? "Show Controls" : "Hide Controls")
 
-            dockButton("Ajustes", symbol: "gearshape.fill") {
+            dockButton("Settings", symbol: "gearshape.fill") {
                 isShowingSettings.toggle()
             }
             .popover(isPresented: $isShowingSettings, arrowEdge: .trailing) {
@@ -393,7 +393,7 @@ private struct ScrcpyDockedToolbarView: View {
             if !manager.isCollapsed {
                 Divider()
 
-                dockButton("Atrás", symbol: "chevron.backward", prominent: true) { sendKey(.back) }
+                dockButton("Back", symbol: "chevron.backward", prominent: true) { sendKey(.back) }
                 dockButton("Home", symbol: "circle.circle.fill", prominent: true) { sendKey(.home) }
                 dockButton("Apps", symbol: "square.on.square", prominent: true) { sendKey(.appSwitch) }
 
@@ -406,7 +406,7 @@ private struct ScrcpyDockedToolbarView: View {
 
                 Divider()
 
-                dockButton("Notif", symbol: "bell.badge.fill") {
+                dockButton("Notifs", symbol: "bell.badge.fill") {
                     runADB { client, adbPath, serial in
                         try await client.expandNotificationsPanel(adbPath: adbPath, deviceSerial: serial)
                     }
@@ -416,11 +416,11 @@ private struct ScrcpyDockedToolbarView: View {
                         try await client.expandQuickSettingsPanel(adbPath: adbPath, deviceSerial: serial)
                     }
                 }
-                dockButton("Foto", symbol: "camera.viewfinder") { sendKey(.sysRq) }
+                dockButton("Capture", symbol: "camera.viewfinder") { sendKey(.sysRq) }
 
                 Divider()
 
-                dockButton("Detener", symbol: "stop.fill", tint: .red) {
+                dockButton("Stop", symbol: "stop.fill", tint: .red) {
                     manager.stopMirroring()
                 }
             }
@@ -436,7 +436,7 @@ private struct ScrcpyDockedToolbarView: View {
     }
 
     private func dockButton(
-        _ label: String,
+        _ label: LocalizedStringKey,
         symbol: String,
         prominent: Bool = false,
         tint: Color? = nil,

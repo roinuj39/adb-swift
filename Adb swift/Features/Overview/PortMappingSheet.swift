@@ -33,10 +33,10 @@ struct PortMappingSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Mapeo de Puertos (\(device.displayName))")
+            .navigationTitle("Port Mapping (\(device.displayName))")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cerrar") {
+                    Button("Close") {
                         dismiss()
                     }
                 }
@@ -44,7 +44,7 @@ struct PortMappingSheet: View {
                     Button {
                         Task { await loadRules() }
                     } label: {
-                        Label("Actualizar", systemImage: "arrow.clockwise")
+                        Label("Refresh", systemImage: "arrow.clockwise")
                     }
                     .disabled(isLoading)
                 }
@@ -57,8 +57,8 @@ struct PortMappingSheet: View {
     }
 
     private var addRuleSection: some View {
-        Section("Nueva Regla de Redirección") {
-            Picker("Dirección", selection: $direction) {
+        Section("New Forwarding Rule") {
+            Picker("Direction", selection: $direction) {
                 ForEach(PortMappingRule.Direction.allCases) { dir in
                     Text(dir.title).tag(dir)
                 }
@@ -67,10 +67,10 @@ struct PortMappingSheet: View {
 
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(direction == .forward ? "Puerto / Socket en Mac" : "Puerto / Socket en Android")
+                    Text(direction == .forward ? "Port / Socket on Mac" : "Port / Socket on Android")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    TextField("Ej. 8080 o tcp:8080", text: $localPortOrSpec)
+                    TextField("e.g. 8080 or tcp:8080", text: $localPortOrSpec)
                         .textFieldStyle(.roundedBorder)
                 }
 
@@ -79,14 +79,14 @@ struct PortMappingSheet: View {
                     .padding(.top, 16)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(direction == .forward ? "Puerto / Socket en Android" : "Puerto / Socket en Mac")
+                    Text(direction == .forward ? "Port / Socket on Android" : "Port / Socket on Mac")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    TextField("Ej. 8080 o tcp:8080", text: $remotePortOrSpec)
+                    TextField("e.g. 8080 or tcp:8080", text: $remotePortOrSpec)
                         .textFieldStyle(.roundedBorder)
                 }
 
-                Button("Añadir") {
+                Button("Add") {
                     Task { await addRule() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -98,7 +98,7 @@ struct PortMappingSheet: View {
                 )
             }
 
-            Text("Si introduces solo un número (ej. 8080), se convertirá automáticamente a 'tcp:8080'. También puedes usar 'localabstract:nombre' o 'jdwp:pid'.")
+            Text("If you enter just a number (e.g. 8080), it is automatically converted to 'tcp:8080'. You can also use 'localabstract:name' or 'jdwp:pid'.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -108,9 +108,9 @@ struct PortMappingSheet: View {
         Section {
             if rules.isEmpty {
                 ContentUnavailableView(
-                    "Sin redirecciones activas",
+                    "No Active Forwards",
                     systemImage: "arrow.left.arrow.right.circle",
-                    description: Text("No hay reglas de adb forward ni adb reverse activas en este dispositivo.")
+                    description: Text("There are no active adb forward or adb reverse rules on this device.")
                 )
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
@@ -145,17 +145,17 @@ struct PortMappingSheet: View {
                             Image(systemName: "trash")
                         }
                         .buttonStyle(.borderless)
-                        .help("Eliminar regla")
+                        .help("Delete rule")
                     }
                     .padding(.vertical, 2)
                 }
             }
         } header: {
             HStack {
-                Text("Reglas Activas (\(rules.count))")
+                Text("Active Rules (\(rules.count))")
                 Spacer()
                 if !rules.isEmpty {
-                    Button("Eliminar todas", role: .destructive) {
+                    Button("Delete All", role: .destructive) {
                         Task { await removeAllRules() }
                     }
                     .font(.caption)
@@ -207,7 +207,7 @@ struct PortMappingSheet: View {
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            feedbackMessage = "Regla \(direction.rawValue) (\(local) → \(remote)) creada."
+            feedbackMessage = String(localized: "Rule \(direction.rawValue) (\(local) → \(remote)) created.")
             isErrorFeedback = false
             await loadRules()
         } catch {
@@ -223,7 +223,7 @@ struct PortMappingSheet: View {
 
         do {
             try await workspace.client.removePortMapping(rule: rule, adbPath: adbPath, deviceSerial: device.id)
-            feedbackMessage = "Regla eliminada."
+            feedbackMessage = String(localized: "Rule deleted.")
             isErrorFeedback = false
             await loadRules()
         } catch {
@@ -240,7 +240,7 @@ struct PortMappingSheet: View {
         do {
             try? await workspace.client.removeAllPortMappings(direction: .forward, adbPath: adbPath, deviceSerial: device.id)
             try? await workspace.client.removeAllPortMappings(direction: .reverse, adbPath: adbPath, deviceSerial: device.id)
-            feedbackMessage = "Todas las redirecciones fueron eliminadas."
+            feedbackMessage = String(localized: "All forwards were deleted.")
             isErrorFeedback = false
             await loadRules()
         } catch {

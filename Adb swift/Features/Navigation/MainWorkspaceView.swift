@@ -24,10 +24,10 @@ struct MainWorkspaceView: View {
         .sheet(isPresented: $isShowingSettingsSheet) {
             NavigationStack {
                 SettingsView(workspace: workspace)
-                    .navigationTitle("Ajustes de Adb Swift")
+                    .navigationTitle("Adb Swift Settings")
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Listo") {
+                            Button("Done") {
                                 isShowingSettingsSheet = false
                                 Task {
                                     await workspace.refreshEnvironmentAndDevices()
@@ -55,7 +55,7 @@ struct MainWorkspaceView: View {
         if let device = workspace.selectedDevice {
             return "\(device.displayName) (\(device.id)) — \(device.state.displayTitle)"
         }
-        return "Sin dispositivo seleccionado"
+        return String(localized: "No device selected")
     }
 
     // MARK: - Sidebar
@@ -67,7 +67,7 @@ struct MainWorkspaceView: View {
             }
 
             ForEach(AppPanel.Category.allCases) { category in
-                Section(category.rawValue) {
+                Section(category.title) {
                     ForEach(AppPanel.panels(in: category)) { panel in
                         Label(panel.title, systemImage: panel.symbolName)
                             .tag(panel)
@@ -117,10 +117,10 @@ struct MainWorkspaceView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "iphone.slash")
                         .foregroundStyle(.secondary)
-                    Text("Ningún dispositivo")
+                    Text("No Device")
                         .font(.subheadline.weight(.medium))
                 }
-                Text("Conecta un Android por USB o Wi-Fi")
+                Text("Connect an Android device via USB or Wi-Fi")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -140,12 +140,12 @@ struct MainWorkspaceView: View {
                 mirroring.toggleClipboardSync(workspace: workspace)
             } label: {
                 Label(
-                    mirroring.isClipboardSyncing ? "Detener clipboard" : "Sincronizar clipboard",
+                    mirroring.isClipboardSyncing ? "Stop Clipboard Sync" : "Sync Clipboard",
                     systemImage: mirroring.isClipboardSyncing ? "doc.on.clipboard.fill" : "doc.on.clipboard"
                 )
             }
             .foregroundStyle(mirroring.isClipboardSyncing ? Color.accentColor : Color.primary)
-            .help("Copia automáticamente al Mac lo que copies en el teléfono, sin abrir el mirroring. (Mac → teléfono: ⌘V dentro del mirroring.)")
+            .help("Automatically copies to your Mac whatever you copy on the phone, without opening mirroring. (Mac → phone: ⌘V inside mirroring.)")
             .disabled(!mirroring.isClipboardSyncing && ScrcpyCompanionOverlayManager.activeDevice(in: workspace) == nil)
 
             devicePickerMenu
@@ -153,18 +153,18 @@ struct MainWorkspaceView: View {
             Button {
                 isShowingDeviceManager = true
             } label: {
-                Label("Dispositivos / Wi-Fi", systemImage: "antenna.radiowaves.left.and.right")
+                Label("Devices / Wi-Fi", systemImage: "antenna.radiowaves.left.and.right")
             }
-            .help("Emparejar por Wi-Fi, conectar por IP o lanzar emulador AVD")
+            .help("Pair over Wi-Fi, connect by IP, or launch an AVD emulator")
 
             Button {
                 Task {
                     await workspace.refreshEnvironmentAndDevices()
                 }
             } label: {
-                Label("Actualizar", systemImage: "arrow.clockwise")
+                Label("Refresh", systemImage: "arrow.clockwise")
             }
-            .help("Actualizar lista de dispositivos conectados")
+            .help("Refresh the list of connected devices")
             .disabled(workspace.isRefreshing)
 
             Button {
@@ -172,17 +172,17 @@ struct MainWorkspaceView: View {
                     await workspace.restartADBServer()
                 }
             } label: {
-                Label("Reiniciar ADB", systemImage: "bolt.horizontal.circle")
+                Label("Restart ADB", systemImage: "bolt.horizontal.circle")
             }
-            .help("Reiniciar el servidor ADB (adb kill-server && adb start-server)")
+            .help("Restart the ADB server (adb kill-server && adb start-server)")
             .disabled(!workspace.isADBConfigured || workspace.isRefreshing)
 
             Button {
                 isShowingSettingsSheet = true
             } label: {
-                Label("Ajustes", systemImage: "gearshape")
+                Label("Settings", systemImage: "gearshape")
             }
-            .help("Configurar rutas de ADB, Emulator y Scrcpy")
+            .help("Configure ADB, Emulator, and Scrcpy paths")
         }
     }
 
@@ -191,18 +191,18 @@ struct MainWorkspaceView: View {
             mirroring.toggleMirroring(workspace: workspace)
         } label: {
             Label(
-                mirroring.isMirroring ? "Detener Mirroring" : "Mirroring",
+                mirroring.isMirroring ? "Stop Mirroring" : "Mirroring",
                 systemImage: mirroring.isMirroring ? "stop.circle.fill" : "iphone.gen3.radiowaves.left.and.right"
             )
             .frame(maxWidth: .infinity)
         }
-        .help("Ver y controlar la pantalla del teléfono (⇧⌘M)")
+        .help("View and control the phone screen (⇧⌘M)")
     }
 
     private var devicePickerMenu: some View {
-        Picker("Dispositivo", selection: $workspace.selectedDeviceID) {
+        Picker("Device", selection: $workspace.selectedDeviceID) {
             if workspace.devices.isEmpty {
-                Text("Sin dispositivos").tag(Optional<String>.none)
+                Text("No Devices").tag(Optional<String>.none)
             } else {
                 ForEach(workspace.devices) { device in
                     Text("\(device.displayName) (\(device.connectionBadgeText))")
@@ -235,16 +235,16 @@ struct MainWorkspaceView: View {
 
     private var adbMissingStateView: some View {
         ContentUnavailableView {
-            Label("No se encontró el binario ADB", systemImage: "wrench.and.screwdriver")
+            Label("ADB Binary Not Found", systemImage: "wrench.and.screwdriver")
         } description: {
-            Text("Instala Android SDK Platform-Tools (`brew install android-platform-tools` o desde Android Studio) o selecciona la ruta de `adb` en Ajustes.")
+            Text("Install Android SDK Platform-Tools (`brew install android-platform-tools` or via Android Studio) or select the `adb` path in Settings.")
         } actions: {
-            Button("Configurar ruta de ADB…") {
+            Button("Set ADB Path…") {
                 isShowingSettingsSheet = true
             }
             .buttonStyle(.borderedProminent)
 
-            Button("Reintentar detección") {
+            Button("Retry Detection") {
                 Task {
                     await workspace.refreshEnvironmentAndDevices()
                 }
@@ -255,17 +255,17 @@ struct MainWorkspaceView: View {
 
     private var noDevicesConnectedView: some View {
         ContentUnavailableView {
-            Label("Conecta un dispositivo Android", systemImage: "cable.connector")
+            Label("Connect an Android Device", systemImage: "cable.connector")
         } description: {
-            Text("Habilita la Depuración por USB en las Opciones de Desarrollador de tu Android, conéctalo por cable o vincúlalo de forma inalámbrica.")
+            Text("Enable USB debugging in your Android's Developer Options, then connect it with a cable or pair it wirelessly.")
         } actions: {
             HStack(spacing: 12) {
-                Button("Conectar por Wi-Fi o abrir AVD…") {
+                Button("Connect via Wi-Fi or Open AVD…") {
                     isShowingDeviceManager = true
                 }
                 .buttonStyle(.borderedProminent)
 
-                Button("Actualizar") {
+                Button("Refresh") {
                     Task {
                         await workspace.refreshEnvironmentAndDevices()
                     }
@@ -280,20 +280,20 @@ struct MainWorkspaceView: View {
             Label(device.state.displayTitle, systemImage: "lock.shield")
         } description: {
             if device.state == .unauthorized {
-                Text("Revisa la pantalla de tu dispositivo **\(device.displayName)** (\(device.id)) y acepta el diálogo **\"¿Permitir depuración por USB?\"**.")
+                Text("Check the screen of your device **\(device.displayName)** (\(device.id)) and accept the **“Allow USB debugging?”** dialog.")
             } else {
-                Text("El dispositivo **\(device.displayName)** (\(device.id)) se encuentra en estado `\(device.state.rawValue)`.")
+                Text("The device **\(device.displayName)** (\(device.id)) is in state `\(device.state.rawValue)`.")
             }
         } actions: {
             HStack(spacing: 12) {
-                Button("Volver a comprobar") {
+                Button("Check Again") {
                     Task {
                         await workspace.refreshEnvironmentAndDevices()
                     }
                 }
                 .buttonStyle(.borderedProminent)
 
-                Button("Reiniciar servidor ADB") {
+                Button("Restart ADB Server") {
                     Task {
                         await workspace.restartADBServer()
                     }

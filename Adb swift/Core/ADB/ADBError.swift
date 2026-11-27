@@ -9,17 +9,17 @@ nonisolated enum ADBError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .binaryNotFound(let paths):
-            return "No se encontró el binario 'adb'. Rutas buscadas: \(paths.joined(separator: ", "))"
+            return String(localized: "The 'adb' binary was not found. Searched paths: \(paths.joined(separator: ", "))")
         case .noDeviceSelected:
-            return "No hay ningún dispositivo Android seleccionado."
+            return String(localized: "No Android device is selected.")
         case .commandFailed(let command, let exitCode, let stderr):
             let cleanErr = stderr.trimmingCharacters(in: .whitespacesAndNewlines)
             if cleanErr.isEmpty {
-                return "El comando '\(command)' falló con código \(exitCode)."
+                return String(localized: "The command '\(command)' failed with exit code \(exitCode).")
             }
-            return "\(cleanErr) (código \(exitCode))"
+            return String(localized: "\(cleanErr) (exit code \(exitCode))")
         case .processLaunchFailed(let reason):
-            return "No se pudo iniciar el proceso: \(reason)"
+            return String(localized: "Could not start the process: \(reason)")
         }
     }
 }

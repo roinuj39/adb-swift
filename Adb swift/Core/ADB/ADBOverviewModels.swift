@@ -118,7 +118,7 @@ nonisolated struct DeviceOverviewInfo: Equatable, Sendable {
         let androidVersion = firstNonEmpty(
             props["ro.build.version.release"],
             props["ro.system.build.version.release"]
-        ) ?? "Desconocido"
+        ) ?? String(localized: "Unknown")
 
         let sdkVersion = firstNonEmpty(
             props["ro.build.version.sdk"],
@@ -352,11 +352,11 @@ nonisolated struct DeviceOverviewInfo: Equatable, Sendable {
         let tempC: Double? = tempTenths.map { Double($0) / 10.0 }
         let statusText: String = {
             switch statusCode {
-            case 2: return "Cargando"
-            case 3: return "Descargando"
-            case 4: return "No cargando"
-            case 5: return "Completa"
-            default: return "Normal"
+            case 2: return String(localized: "Charging")
+            case 3: return String(localized: "Discharging")
+            case 4: return String(localized: "Not Charging")
+            case 5: return String(localized: "Full")
+            default: return String(localized: "Normal")
             }
         }()
 
@@ -476,31 +476,31 @@ nonisolated enum AndroidKeyEvent: Int, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .home: return "Home"
-        case .back: return "Atrás"
-        case .dpadUp: return "Arriba"
-        case .dpadDown: return "Abajo"
-        case .dpadLeft: return "Izquierda"
-        case .dpadRight: return "Derecha"
+        case .home: return String(localized: "Home")
+        case .back: return String(localized: "Back")
+        case .dpadUp: return String(localized: "Up")
+        case .dpadDown: return String(localized: "Down")
+        case .dpadLeft: return String(localized: "Left")
+        case .dpadRight: return String(localized: "Right")
         case .dpadCenter: return "OK"
         case .volumeUp: return "Vol +"
         case .volumeDown: return "Vol -"
-        case .power: return "Power"
+        case .power: return String(localized: "Power")
         case .tab: return "Tab"
         case .enter: return "Enter"
-        case .del: return "Borrar"
-        case .menu: return "Menú"
-        case .mediaPlayPause: return "Play/Pause"
-        case .mediaNext: return "Siguiente"
-        case .mediaPrevious: return "Anterior"
+        case .del: return String(localized: "Delete")
+        case .menu: return String(localized: "Menu")
+        case .mediaPlayPause: return String(localized: "Play/Pause")
+        case .mediaNext: return String(localized: "Next")
+        case .mediaPrevious: return String(localized: "Previous")
         case .escape: return "Esc"
-        case .sysRq: return "Captura"
-        case .volumeMute: return "Mute"
-        case .appSwitch: return "Recientes"
-        case .brightnessDown: return "Brillo -"
-        case .brightnessUp: return "Brillo +"
-        case .sleep: return "Dormir"
-        case .wakeup: return "Despertar"
+        case .sysRq: return String(localized: "Screenshot")
+        case .volumeMute: return String(localized: "Mute")
+        case .appSwitch: return String(localized: "Recents")
+        case .brightnessDown: return String(localized: "Brightness -")
+        case .brightnessUp: return String(localized: "Brightness +")
+        case .sleep: return String(localized: "Sleep")
+        case .wakeup: return String(localized: "Wake")
         }
     }
 

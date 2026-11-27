@@ -50,18 +50,18 @@ struct WebviewPanelView: View {
             if isLoading {
                 VStack(spacing: 10) {
                     ProgressView()
-                    Text("Escaneando sockets DevTools en /proc/net/unix…")
+                    Text("Scanning DevTools sockets in /proc/net/unix…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if sockets.isEmpty {
                 ContentUnavailableView {
-                    Label("Sin WebViews Depurables Activos", systemImage: "globe")
+                    Label("No Debuggable WebViews Active", systemImage: "globe")
                 } description: {
-                    Text("Abre una app con WebView.setWebContentsDebuggingEnabled(true) o un navegador basado en Chromium en tu dispositivo y pulsa Actualizar.")
+                    Text("Open an app with WebView.setWebContentsDebuggingEnabled(true) or a Chromium-based browser on your device, then tap Refresh.")
                 } actions: {
-                    Button("Escanear Ahora") {
+                    Button("Scan Now") {
                         Task { await scanWebViewSockets() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -78,7 +78,7 @@ struct WebviewPanelView: View {
                             Text("@\(item.socketName)")
                                 .font(.body.monospaced().bold())
                             if let pid = item.pidHint {
-                                Text("PID asociado: \(pid)")
+                                Text("Associated PID: \(pid)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -92,14 +92,14 @@ struct WebviewPanelView: View {
                                     NSWorkspace.shared.open(url)
                                 }
                             } label: {
-                                Label("Abrir JSON (127.0.0.1:\(port))", systemImage: "safari")
+                                Label("Open JSON (127.0.0.1:\(port))", systemImage: "safari")
                             }
                             .buttonStyle(.borderedProminent)
                         } else {
                             Button {
                                 Task { await forwardSocket(item) }
                             } label: {
-                                Label("Mapear Puerto DevTools", systemImage: "arrow.left.arrow.right")
+                                Label("Map DevTools Port", systemImage: "arrow.left.arrow.right")
                             }
                             .buttonStyle(.bordered)
                         }
@@ -118,7 +118,7 @@ struct WebviewPanelView: View {
             Button {
                 Task { await scanWebViewSockets() }
             } label: {
-                Label("Escanear Sockets DevTools", systemImage: "arrow.clockwise")
+                Label("Scan DevTools Sockets", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.borderedProminent)
             .disabled(isLoading)
@@ -127,15 +127,15 @@ struct WebviewPanelView: View {
                 if let url = URL(string: "chrome://inspect/#devices") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(url.absoluteString, forType: .string)
-                    statusMessage = "URL 'chrome://inspect/#devices' copiada al portapapeles."
+                    statusMessage = String(localized: "URL 'chrome://inspect/#devices' copied to the clipboard.")
                 }
             } label: {
-                Label("Copiar chrome://inspect", systemImage: "doc.on.doc")
+                Label("Copy chrome://inspect", systemImage: "doc.on.doc")
             }
 
             Spacer()
 
-            Text("\(sockets.count) sockets detectados")
+            Text("\(sockets.count) sockets found")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
@@ -194,7 +194,7 @@ struct WebviewPanelView: View {
             if let idx = sockets.firstIndex(where: { $0.id == item.id }) {
                 sockets[idx].forwardedLocalPort = localPort
             }
-            statusMessage = "Socket @\(item.socketName) redirigido a http://127.0.0.1:\(localPort)/json"
+            statusMessage = String(localized: "Socket @\(item.socketName) forwarded to http://127.0.0.1:\(localPort)/json")
         } catch {
             errorMessage = error.localizedDescription
         }

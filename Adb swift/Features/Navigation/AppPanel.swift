@@ -17,11 +17,19 @@ enum AppPanel: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 
     enum Category: String, CaseIterable, Identifiable {
-        case deviceAndStorage = "Dispositivo y Gestión"
-        case diagnostics = "Rendimiento y Consola"
-        case inspection = "Inspección y Captura"
+        case deviceAndStorage
+        case diagnostics
+        case inspection
 
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .deviceAndStorage: return String(localized: "Device & Management")
+            case .diagnostics: return String(localized: "Performance & Console")
+            case .inspection: return String(localized: "Inspection & Capture")
+            }
+        }
     }
 
     var category: Category {
@@ -37,47 +45,47 @@ enum AppPanel: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .overview: return "Overview"
-        case .files: return "Files"
-        case .applications: return "Applications"
-        case .processes: return "Processes"
-        case .performance: return "Performance"
-        case .shell: return "Shell"
-        case .layout: return "Layout Inspector"
-        case .screenshot: return "Screenshot"
-        case .screencast: return "Screencast"
-        case .logcat: return "Logcat"
-        case .webview: return "WebView"
-        case .bugreport: return "Bugreport"
+        case .overview: return String(localized: "Overview")
+        case .files: return String(localized: "Files")
+        case .applications: return String(localized: "Applications")
+        case .processes: return String(localized: "Processes")
+        case .performance: return String(localized: "Performance")
+        case .shell: return String(localized: "Shell")
+        case .layout: return String(localized: "Layout Inspector")
+        case .screenshot: return String(localized: "Screenshot")
+        case .screencast: return String(localized: "Screencast")
+        case .logcat: return String(localized: "Logcat")
+        case .webview: return String(localized: "WebView")
+        case .bugreport: return String(localized: "Bugreport")
         }
     }
 
     var subtitle: String {
         switch self {
         case .overview:
-            return "Información de hardware, almacenamiento, memoria, mapeo de puertos y control rápido."
+            return String(localized: "Hardware info, storage, memory, port mapping, and quick controls.")
         case .files:
-            return "Explorador del sistema de archivos del dispositivo con soporte para subida y descarga."
+            return String(localized: "Device file system browser with upload and download support.")
         case .applications:
-            return "Gestión de paquetes APK instalados, permisos, datos, exportación e instalación."
+            return String(localized: "Manage installed APK packages, permissions, data, export, and installation.")
         case .processes:
-            return "Monitor en tiempo real de procesos en ejecución (top/ps) y finalización rápida."
+            return String(localized: "Real-time monitor of running processes (top/ps) with quick termination.")
         case .performance:
-            return "Gráficas en tiempo real de CPU, memoria RAM y temperatura."
+            return String(localized: "Real-time charts of CPU, RAM, and temperature.")
         case .shell:
-            return "Terminal interactivo conectado mediante adb shell."
+            return String(localized: "Interactive terminal connected through adb shell.")
         case .layout:
-            return "Inspección de jerarquía de vistas XML (UIAutomator) y límites interactivos."
+            return String(localized: "Inspect the XML view hierarchy (UIAutomator) and interactive bounds.")
         case .screenshot:
-            return "Captura instantánea de pantalla con zoom, rotación, copiado y exportación."
+            return String(localized: "Instant screenshots with zoom, rotation, copy, and export.")
         case .screencast:
-            return "Espejo de pantalla interactivo integrado y lanzador de alta velocidad scrcpy."
+            return String(localized: "Built-in interactive screen mirroring and high-speed scrcpy launcher.")
         case .logcat:
-            return "Flujo de registros del sistema en tiempo real con filtros por nivel, tag y texto."
+            return String(localized: "Real-time system log stream with filters by level, tag, and text.")
         case .webview:
-            return "Detección e inspección de WebViews y sockets DevTools activos en el dispositivo."
+            return String(localized: "Detect and inspect WebViews and active DevTools sockets on the device.")
         case .bugreport:
-            return "Diagnóstico instantáneo del sistema y generación de paquetes adb bugreport."
+            return String(localized: "Instant system diagnostics and adb bugreport package generation.")
         }
     }
 

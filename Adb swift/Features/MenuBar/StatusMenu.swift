@@ -10,6 +10,7 @@ struct StatusMenuIcon: View {
         Image(systemName: manager.isMirroring || manager.isClipboardSyncing ? "iphone.radiowaves.left.and.right" : "iphone")
             .task {
                 // Window may never open (or be closed); the menu still needs live devices.
+                workspace.settings.applyAppearance()
                 workspace.startMonitoring()
                 manager.startMonitoring(workspace: workspace)
             }
@@ -25,9 +26,9 @@ struct StatusMenu: View {
         let ready = workspace.devices.filter { $0.state.isReady }
 
         if ready.isEmpty {
-            Text("Sin dispositivos conectados")
+            Text("No Devices Connected")
         } else {
-            Picker("Dispositivo", selection: $workspace.selectedDeviceID) {
+            Picker("Device", selection: $workspace.selectedDeviceID) {
                 ForEach(ready) { device in
                     Text("\(device.displayName) · \(device.connectionBadgeText)").tag(Optional(device.id))
                 }
@@ -41,28 +42,28 @@ struct StatusMenu: View {
             set: { _ in manager.toggleMirroring(workspace: workspace) }
         ))
 
-        Toggle("Sincronizar clipboard", isOn: Binding(
+        Toggle("Sync Clipboard", isOn: Binding(
             get: { manager.isClipboardSyncing },
             set: { _ in manager.toggleClipboardSync(workspace: workspace) }
         ))
 
-        Button("Copiar captura de pantalla", action: copyScreenshot)
+        Button("Copy Screenshot", action: copyScreenshot)
             .disabled(ready.isEmpty)
 
         if let error = manager.lastError {
             Divider()
             Text(error)
-            Button("Descartar aviso") { manager.lastError = nil }
+            Button("Dismiss Warning") { manager.lastError = nil }
         }
 
         Divider()
 
-        Button("Abrir ventana principal") {
+        Button("Open Main Window") {
             openWindow(id: "main")
             NSApp.activate()
         }
-        SettingsLink { Text("Ajustes…") }
-        Button("Salir") { NSApp.terminate(nil) }
+        SettingsLink { Text("Settings…") }
+        Button("Quit") { NSApp.terminate(nil) }
     }
 
     private func copyScreenshot() {
@@ -75,7 +76,7 @@ struct StatusMenu: View {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setData(png, forType: .png)
             } catch {
-                manager.lastError = "No se pudo tomar la captura: \(error.localizedDescription)"
+                manager.lastError = String(localized: "Could not take screenshot: \(error.localizedDescription)")
             }
         }
     }

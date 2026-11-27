@@ -5,23 +5,32 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Herramientas del SDK de Android (Binarios Externos)") {
+            Section("Appearance") {
+                Picker("Appearance", selection: $workspace.settings.appearance) {
+                    Text("System").tag(AppSettings.Appearance.system)
+                    Text("Light").tag(AppSettings.Appearance.light)
+                    Text("Dark").tag(AppSettings.Appearance.dark)
+                }
+                .pickerStyle(.segmented)
+            }
+
+            Section("Android SDK Tools (External Binaries)") {
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("Ruta personalizada de adb (opcional)", text: $workspace.settings.customADBPath)
+                    TextField("Custom adb path (optional)", text: $workspace.settings.customADBPath)
                         .textFieldStyle(.roundedBorder)
 
                     HStack(spacing: 6) {
                         if let resolvedADB = workspace.settings.resolvedADBPath {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(.green)
-                            Text("Activo: \(resolvedADB)")
+                            Text("Active: \(resolvedADB)")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .textSelection(.enabled)
                         } else {
                             Image(systemName: "xmark.octagon.fill")
                                 .foregroundStyle(.red)
-                            Text("No se encontró 'adb' en las rutas estándar del sistema.")
+                            Text("'adb' was not found in the standard system paths.")
                                 .font(.caption)
                                 .foregroundStyle(.red)
                         }
@@ -36,15 +45,15 @@ struct SettingsView: View {
                 .padding(.vertical, 4)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("Ruta personalizada de emulator (opcional)", text: $workspace.settings.customEmulatorPath)
+                    TextField("Custom emulator path (optional)", text: $workspace.settings.customEmulatorPath)
                         .textFieldStyle(.roundedBorder)
 
                     if let resolvedEmulator = workspace.settings.resolvedEmulatorPath {
-                        Label("Activo: \(resolvedEmulator)", systemImage: "checkmark.circle.fill")
+                        Label("Active: \(resolvedEmulator)", systemImage: "checkmark.circle.fill")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
-                        Label("Binario 'emulator' no detectado (opcional para AVD Manager)", systemImage: "info.circle")
+                        Label("'emulator' binary not detected (optional for AVD Manager)", systemImage: "info.circle")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -52,15 +61,15 @@ struct SettingsView: View {
                 .padding(.vertical, 4)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("Ruta personalizada de scrcpy (opcional)", text: $workspace.settings.customScrcpyPath)
+                    TextField("Custom scrcpy path (optional)", text: $workspace.settings.customScrcpyPath)
                         .textFieldStyle(.roundedBorder)
 
                     if let resolvedScrcpy = workspace.settings.resolvedScrcpyPath {
-                        Label("Activo: \(resolvedScrcpy)", systemImage: "checkmark.circle.fill")
+                        Label("Active: \(resolvedScrcpy)", systemImage: "checkmark.circle.fill")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
-                        Label("Binario 'scrcpy' no detectado (opcional para Screencast)", systemImage: "info.circle")
+                        Label("'scrcpy' binary not detected (optional for Screencast)", systemImage: "info.circle")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -68,17 +77,17 @@ struct SettingsView: View {
                 .padding(.vertical, 4)
             }
 
-            Section("Monitoreo y Servidor ADB") {
-                Toggle("Detectar cambios de dispositivos automáticamente", isOn: $workspace.settings.autoRefreshDevices)
+            Section("Monitoring & ADB Server") {
+                Toggle("Detect device changes automatically", isOn: $workspace.settings.autoRefreshDevices)
 
                 HStack {
-                    Button("Volver a verificar entorno") {
+                    Button("Recheck Environment") {
                         Task {
                             await workspace.refreshEnvironmentAndDevices()
                         }
                     }
 
-                    Button("Reiniciar servidor ADB") {
+                    Button("Restart ADB Server") {
                         Task {
                             await workspace.restartADBServer()
                         }

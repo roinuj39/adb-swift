@@ -32,10 +32,10 @@ struct DeviceManagerSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Gestor de Dispositivos y AVD")
+            .navigationTitle("Device & AVD Manager")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cerrar") {
+                    Button("Close") {
                         dismiss()
                     }
                 }
@@ -45,7 +45,7 @@ struct DeviceManagerSheet: View {
                             await workspace.refreshEnvironmentAndDevices()
                         }
                     } label: {
-                        Label("Actualizar", systemImage: "arrow.clockwise")
+                        Label("Refresh", systemImage: "arrow.clockwise")
                     }
                     .disabled(workspace.isRefreshing || isRunningAction)
                 }
@@ -55,12 +55,12 @@ struct DeviceManagerSheet: View {
     }
 
     private var connectedDevicesSection: some View {
-        Section("Dispositivos Detectados (\(workspace.devices.count))") {
+        Section("Detected Devices (\(workspace.devices.count))") {
             if workspace.devices.isEmpty {
                 ContentUnavailableView(
-                    "Sin dispositivos conectados",
+                    "No Devices Connected",
                     systemImage: "cable.connector.slash",
-                    description: Text("Conecta un teléfono Android por USB con Depuración USB activa o usa la conexión inalámbrica abajo.")
+                    description: Text("Connect an Android phone via USB with USB debugging enabled, or use the wireless connection below.")
                 )
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
@@ -90,7 +90,7 @@ struct DeviceManagerSheet: View {
                         Spacer()
 
                         if !device.isWireless && !device.isEmulator && device.state.isReady {
-                            Button("Activar TCP/IP") {
+                            Button("Enable TCP/IP") {
                                 Task {
                                     await enableTCPIP(for: device)
                                 }
@@ -100,7 +100,7 @@ struct DeviceManagerSheet: View {
                         }
 
                         if device.isWireless {
-                            Button("Desconectar", role: .destructive) {
+                            Button("Disconnect", role: .destructive) {
                                 Task {
                                     await disconnect(hostPort: device.id)
                                 }
@@ -116,15 +116,15 @@ struct DeviceManagerSheet: View {
     }
 
     private var wirelessConnectSection: some View {
-        Section("Conexión Inalámbrica (adb connect)") {
+        Section("Wireless Connection (adb connect)") {
             HStack {
-                TextField("Dirección IP:Puerto (ej. 192.168.1.45:5555)", text: $connectAddress)
+                TextField("IP Address:Port (e.g. 192.168.1.45:5555)", text: $connectAddress)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit {
                         Task { await connectWireless() }
                     }
 
-                Button("Conectar") {
+                Button("Connect") {
                     Task { await connectWireless() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -134,17 +134,17 @@ struct DeviceManagerSheet: View {
     }
 
     private var wirelessPairSection: some View {
-        Section("Emparejamiento Android 11+ (adb pair)") {
+        Section("Android 11+ Pairing (adb pair)") {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    TextField("IP:Puerto de emparejamiento (ej. 192.168.1.45:39123)", text: $pairAddress)
+                    TextField("Pairing IP:Port (e.g. 192.168.1.45:39123)", text: $pairAddress)
                         .textFieldStyle(.roundedBorder)
 
-                    TextField("Código (6 dígitos)", text: $pairCode)
+                    TextField("Code (6 digits)", text: $pairCode)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 140)
 
-                    Button("Emparejar") {
+                    Button("Pair") {
                         Task { await pairWireless() }
                     }
                     .disabled(
@@ -153,7 +153,7 @@ struct DeviceManagerSheet: View {
                         isRunningAction
                     )
                 }
-                Text("En tu Android ve a Opciones de desarrollador → Depuración inalámbrica → Vincular dispositivo con código de vinculación.")
+                Text("On your Android, go to Developer options → Wireless debugging → Pair device with pairing code.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -161,13 +161,13 @@ struct DeviceManagerSheet: View {
     }
 
     private var avdManagerSection: some View {
-        Section("Emuladores Android (AVD Manager)") {
+        Section("Android Emulators (AVD Manager)") {
             if workspace.settings.resolvedEmulatorPath == nil {
-                Text("No se detectó el binario 'emulator' del SDK de Android. Puedes configurarlo en Ajustes.")
+                Text("The Android SDK 'emulator' binary was not detected. You can set it in Settings.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if workspace.availableAVDs.isEmpty {
-                Text("No se encontraron imágenes AVD creadas en este Mac.")
+                Text("No AVD images were found on this Mac.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -175,12 +175,12 @@ struct DeviceManagerSheet: View {
                     HStack {
                         Label(avdName, systemImage: "desktopcomputer.and.iphone")
                         Spacer()
-                        Button("Iniciar") {
+                        Button("Start") {
                             launchAVD(name: avdName, wipeData: false)
                         }
                         .controlSize(.small)
 
-                        Button("Wipe & Iniciar") {
+                        Button("Wipe & Start") {
                             launchAVD(name: avdName, wipeData: true)
                         }
                         .controlSize(.small)
@@ -251,7 +251,7 @@ struct DeviceManagerSheet: View {
 
         do {
             let msg = try await workspace.client.enableTCPIPMode(port: 5555, deviceSerial: device.id, adbPath: adbPath)
-            operationFeedback = "Modo TCP/IP activado en puerto 5555 (\(msg)). Ahora puedes conectar por IP."
+            operationFeedback = String(localized: "TCP/IP mode enabled on port 5555 (\(msg)). You can now connect by IP.")
             isErrorFeedback = false
             await workspace.refreshEnvironmentAndDevices()
         } catch {
@@ -263,7 +263,7 @@ struct DeviceManagerSheet: View {
     private func launchAVD(name: String, wipeData: Bool) {
         do {
             try workspace.launchEmulator(name: name, wipeData: wipeData)
-            operationFeedback = "Lanzando emulador '\(name)'…"
+            operationFeedback = String(localized: "Launching emulator '\(name)'…")
             isErrorFeedback = false
         } catch {
             operationFeedback = error.localizedDescription

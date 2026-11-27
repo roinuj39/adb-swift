@@ -31,10 +31,10 @@ struct RemoteControllerSheet: View {
                 }
                 .padding(20)
             }
-            .navigationTitle("Control Remoto — \(device.displayName)")
+            .navigationTitle("Remote Control — \(device.displayName)")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Cerrar") {
+                    Button("Close") {
                         dismiss()
                     }
                 }
@@ -44,19 +44,19 @@ struct RemoteControllerSheet: View {
     }
 
     private var navigationAndPowerSection: some View {
-        GroupBox("Navegación y Encendido") {
+        GroupBox("Navigation & Power") {
             VStack(spacing: 10) {
                 HStack(spacing: 12) {
-                    remoteButton("Atrás", symbol: "chevron.backward", key: .back)
-                    remoteButton("Inicio", symbol: "circle.circle", key: .home)
-                    remoteButton("Recientes", symbol: "square.on.square", key: .appSwitch)
-                    remoteButton("Menú", symbol: "line.3.horizontal", key: .menu)
+                    remoteButton("Back", symbol: "chevron.backward", key: .back)
+                    remoteButton("Home", symbol: "circle.circle", key: .home)
+                    remoteButton("Recents", symbol: "square.on.square", key: .appSwitch)
+                    remoteButton("Menu", symbol: "line.3.horizontal", key: .menu)
                 }
 
                 HStack(spacing: 12) {
                     remoteButton("Power", symbol: "power", key: .power, tint: .red)
-                    remoteButton("Despertar", symbol: "sun.max.fill", key: .wakeup)
-                    remoteButton("Suspender", symbol: "moon.fill", key: .sleep)
+                    remoteButton("Wake Up", symbol: "sun.max.fill", key: .wakeup)
+                    remoteButton("Sleep", symbol: "moon.fill", key: .sleep)
                 }
             }
             .padding(6)
@@ -64,21 +64,21 @@ struct RemoteControllerSheet: View {
     }
 
     private var dpadSection: some View {
-        GroupBox("D-Pad Direccional") {
+        GroupBox("Directional D-Pad") {
             VStack(spacing: 8) {
-                remoteButton("Arriba", symbol: "chevron.up", key: .dpadUp)
+                remoteButton("Up", symbol: "chevron.up", key: .dpadUp)
                     .frame(width: 110)
 
                 HStack(spacing: 12) {
-                    remoteButton("Izquierda", symbol: "chevron.left", key: .dpadLeft)
+                    remoteButton("Left", symbol: "chevron.left", key: .dpadLeft)
                         .frame(width: 110)
                     remoteButton("OK", symbol: "circle.inset.filled", key: .dpadCenter, tint: .accentColor)
                         .frame(width: 90)
-                    remoteButton("Derecha", symbol: "chevron.right", key: .dpadRight)
+                    remoteButton("Right", symbol: "chevron.right", key: .dpadRight)
                         .frame(width: 110)
                 }
 
-                remoteButton("Abajo", symbol: "chevron.down", key: .dpadDown)
+                remoteButton("Down", symbol: "chevron.down", key: .dpadDown)
                     .frame(width: 110)
             }
             .frame(maxWidth: .infinity)
@@ -87,23 +87,23 @@ struct RemoteControllerSheet: View {
     }
 
     private var volumeAndBrightnessSection: some View {
-        GroupBox("Audio, Multimedia y Brillo") {
+        GroupBox("Audio, Media & Brightness") {
             VStack(spacing: 10) {
                 HStack(spacing: 12) {
                     remoteButton("Vol -", symbol: "speaker.wave.1.fill", key: .volumeDown)
-                    remoteButton("Silenciar", symbol: "speaker.slash.fill", key: .volumeMute)
+                    remoteButton("Mute", symbol: "speaker.slash.fill", key: .volumeMute)
                     remoteButton("Vol +", symbol: "speaker.wave.3.fill", key: .volumeUp)
                 }
 
                 HStack(spacing: 12) {
-                    remoteButton("Anterior", symbol: "backward.fill", key: .mediaPrevious)
-                    remoteButton("Play/Pausa", symbol: "playpause.fill", key: .mediaPlayPause)
-                    remoteButton("Siguiente", symbol: "forward.fill", key: .mediaNext)
+                    remoteButton("Previous", symbol: "backward.fill", key: .mediaPrevious)
+                    remoteButton("Play/Pause", symbol: "playpause.fill", key: .mediaPlayPause)
+                    remoteButton("Next", symbol: "forward.fill", key: .mediaNext)
                 }
 
                 HStack(spacing: 12) {
-                    remoteButton("Brillo -", symbol: "sun.min", key: .brightnessDown)
-                    remoteButton("Brillo +", symbol: "sun.max", key: .brightnessUp)
+                    remoteButton("Brightness -", symbol: "sun.min", key: .brightnessDown)
+                    remoteButton("Brightness +", symbol: "sun.max", key: .brightnessUp)
                 }
             }
             .padding(6)
@@ -111,27 +111,27 @@ struct RemoteControllerSheet: View {
     }
 
     private var statusBarAndInputSection: some View {
-        GroupBox("Barra de Estado y Envío de Texto") {
+        GroupBox("Status Bar & Text Input") {
             VStack(spacing: 10) {
                 HStack(spacing: 10) {
                     Button {
-                        Task { await runStatusBar("expand-notifications", label: "Notificaciones desplegadas") }
+                        Task { await runStatusBar("expand-notifications", label: String(localized: "Notifications expanded")) }
                     } label: {
-                        Label("Notificaciones", systemImage: "bell.badge")
+                        Label("Notifications", systemImage: "bell.badge")
                             .frame(maxWidth: .infinity)
                     }
 
                     Button {
-                        Task { await runStatusBar("expand-settings", label: "Ajustes rápidos desplegados") }
+                        Task { await runStatusBar("expand-settings", label: String(localized: "Quick Settings expanded")) }
                     } label: {
-                        Label("Ajustes Rápidos", systemImage: "switch.2")
+                        Label("Quick Settings", systemImage: "switch.2")
                             .frame(maxWidth: .infinity)
                     }
 
                     Button {
-                        Task { await runStatusBar("collapse", label: "Barra contraída") }
+                        Task { await runStatusBar("collapse", label: String(localized: "Status bar collapsed")) }
                     } label: {
-                        Label("Contraer", systemImage: "chevron.up.2")
+                        Label("Collapse", systemImage: "chevron.up.2")
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -139,13 +139,13 @@ struct RemoteControllerSheet: View {
                 Divider()
 
                 HStack(spacing: 8) {
-                    TextField("Escribir texto en el dispositivo…", text: $inputText)
+                    TextField("Type text on the device…", text: $inputText)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit {
                             Task { await sendText() }
                         }
 
-                    Button("Enviar") {
+                    Button("Send") {
                         Task { await sendText() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -157,19 +157,19 @@ struct RemoteControllerSheet: View {
     }
 
     private var rebootSection: some View {
-        GroupBox("Opciones de Reinicio (adb reboot)") {
+        GroupBox("Reboot Options (adb reboot)") {
             HStack(spacing: 10) {
-                Button("Reiniciar Sistema") {
+                Button("Reboot System") {
                     Task { await reboot(mode: nil) }
                 }
                 .frame(maxWidth: .infinity)
 
-                Button("Modo Recovery") {
+                Button("Recovery Mode") {
                     Task { await reboot(mode: "recovery") }
                 }
                 .frame(maxWidth: .infinity)
 
-                Button("Modo Bootloader") {
+                Button("Bootloader Mode") {
                     Task { await reboot(mode: "bootloader") }
                 }
                 .frame(maxWidth: .infinity)
@@ -181,13 +181,13 @@ struct RemoteControllerSheet: View {
     // MARK: - Helpers
 
     private func remoteButton(
-        _ title: String,
+        _ title: LocalizedStringResource,
         symbol: String,
         key: AndroidKeyEvent,
         tint: Color? = nil
     ) -> some View {
         Button {
-            Task { await sendKey(key, label: title) }
+            Task { await sendKey(key, label: String(localized: title)) }
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: symbol)
@@ -205,7 +205,7 @@ struct RemoteControllerSheet: View {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         do {
             try await workspace.client.sendKeyEvent(key, adbPath: adbPath, deviceSerial: device.id)
-            statusMessage = "Enviado: \(label) (keycode \(key.rawValue))"
+            statusMessage = String(localized: "Sent: \(label) (keycode \(key.rawValue))")
             isError = false
         } catch {
             statusMessage = error.localizedDescription
@@ -230,7 +230,7 @@ struct RemoteControllerSheet: View {
         let textToSend = inputText
         do {
             try await workspace.client.sendInputText(textToSend, adbPath: adbPath, deviceSerial: device.id)
-            statusMessage = "Texto enviado al dispositivo."
+            statusMessage = String(localized: "Text sent to the device.")
             isError = false
             inputText = ""
         } catch {
@@ -243,7 +243,7 @@ struct RemoteControllerSheet: View {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         do {
             try await workspace.client.rebootDevice(mode: mode, adbPath: adbPath, deviceSerial: device.id)
-            statusMessage = "Comando de reinicio enviado."
+            statusMessage = String(localized: "Reboot command sent.")
             isError = false
         } catch {
             statusMessage = error.localizedDescription
