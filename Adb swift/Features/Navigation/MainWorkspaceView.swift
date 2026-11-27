@@ -136,6 +136,18 @@ struct MainWorkspaceView: View {
             mirroringButton
                 .disabled(!mirroring.isMirroring && ScrcpyCompanionOverlayManager.activeDevice(in: workspace) == nil)
 
+            Button {
+                mirroring.toggleClipboardSync(workspace: workspace)
+            } label: {
+                Label(
+                    mirroring.isClipboardSyncing ? "Detener clipboard" : "Sincronizar clipboard",
+                    systemImage: mirroring.isClipboardSyncing ? "doc.on.clipboard.fill" : "doc.on.clipboard"
+                )
+            }
+            .foregroundStyle(mirroring.isClipboardSyncing ? Color.accentColor : Color.primary)
+            .help("Copia automáticamente al Mac lo que copies en el teléfono, sin abrir el mirroring. (Mac → teléfono: ⌘V dentro del mirroring.)")
+            .disabled(!mirroring.isClipboardSyncing && ScrcpyCompanionOverlayManager.activeDevice(in: workspace) == nil)
+
             devicePickerMenu
 
             Button {

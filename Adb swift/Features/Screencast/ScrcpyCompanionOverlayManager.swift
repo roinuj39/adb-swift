@@ -55,6 +55,10 @@ final class ScrcpyCompanionOverlayManager {
         usbOptions = Self.load(forKey: Self.usbOptionsKey) ?? .recommended(wireless: false)
         wifiOptions = Self.load(forKey: Self.wifiOptionsKey) ?? .recommended(wireless: true)
         isCollapsed = defaults.bool(forKey: Self.collapsedKey)
+        // The headless clipboard scrcpy has no window to close, so it must not outlive the app.
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { ScrcpyCompanionOverlayManager.shared.stopClipboardSync() }
+        }
     }
 
     private static func load(forKey key: String) -> ScrcpyLaunchOptions? {
@@ -122,6 +126,43 @@ final class ScrcpyCompanionOverlayManager {
     func registerLaunchedPID(_ pid: pid_t, workspace: ADBWorkspaceState) {
         trackedPIDs.insert(pid)
         startMonitoring(workspace: workspace)
+    }
+
+    // MARK: - Background clipboard sync
+
+    /// Windowless two-way clipboard sync with the active device; nil when off.
+    private(set) var clipboardBridge: ClipboardBridge?
+    var isClipboardSyncing: Bool { clipboardBridge != nil }
+
+    func toggleClipboardSync(workspace: ADBWorkspaceState) {
+        isClipboardSyncing ? stopClipboardSync() : startClipboardSync(workspace: workspace)
+    }
+
+    func startClipboardSync(workspace: ADBWorkspaceState) {
+        guard let device = Self.activeDevice(in: workspace) else {
+            lastError = "Conecta y autoriza un dispositivo Android para sincronizar el clipboard."
+            return
+        }
+        guard let adbPath = workspace.settings.resolvedADBPath,
+              let scrcpyPath = workspace.settings.resolvedScrcpyPath else {
+            lastError = "La sincronización del clipboard necesita adb y scrcpy ('brew install scrcpy')."
+            return
+        }
+
+        var bridge: ClipboardBridge?
+        bridge = ClipboardBridge(adbPath: adbPath, serial: device.id) { [weak self] reason in
+            guard let self, self.clipboardBridge === bridge else { return }
+            self.clipboardBridge = nil
+            if let reason { self.lastError = "Sincronización del clipboard detenida: \(reason)" }
+        }
+        clipboardBridge = bridge
+        let client = workspace.client
+        Task { await bridge?.start(scrcpyPath: scrcpyPath, client: client) }
+    }
+
+    func stopClipboardSync() {
+        clipboardBridge?.stop()
+        clipboardBridge = nil
     }
 
     static func activeDevice(in workspace: ADBWorkspaceState) -> ADBDevice? {

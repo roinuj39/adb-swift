@@ -20,6 +20,13 @@ struct MyApp: App {
                 Button("Reiniciar con ajustes actuales") {
                     ScrcpyCompanionOverlayManager.shared.restartMirroring()
                 }
+
+                Divider()
+
+                Button("Activar / Desactivar sincronización de clipboard") {
+                    ScrcpyCompanionOverlayManager.shared.toggleClipboardSync(workspace: workspace)
+                }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
             }
         }
 
