@@ -9,9 +9,12 @@ Available in English and Spanish, with light and dark mode.
 ## Features
 
 - **Menu bar icon**: pick the active device, turn mirroring, clipboard sync and screen recording on or off,
-  copy a phone screenshot, install an APK, open the link on your Mac clipboard on the phone,
-  and move a USB device to Wi-Fi in one click.
-- **Install APKs by dropping them** on the main window or on the Dock icon (or with *Open With → Adb Swift* in Finder).
+  copy a phone screenshot, install an APK, send files, open any app on the phone,
+  open the link on your Mac clipboard on the phone, and move a USB device to Wi-Fi in one click.
+- **Drop files to send them**: drop files on the main window or on the Dock icon (or use *Open With → Adb Swift* in Finder).
+  APKs are installed; anything else is copied to the phone's *Download* folder.
+- **Several phones at once**: with more than one device connected, the menu bar mirrors each one separately,
+  and the docked control bar acts on the phone whose window is in front.
 - **Screen recording**: records the phone screen (video only) to an MP4 on your Desktop and shows it in Finder when you stop.
 - **One-click Wi-Fi**: with the phone plugged in by USB and on the same network, *Connect over Wi-Fi* switches adb to
   TCP/IP and connects, so you can unplug the cable.

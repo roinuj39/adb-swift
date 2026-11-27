@@ -31,6 +31,22 @@
         }
       }
     },
+    "%@ is in Downloads on %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ is in Downloads on %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está en Descargas en %2$@."
+          }
+        }
+      }
+    },
     "%@ is reachable at %@. You can unplug the cable.": {
       "localizations": {
         "en": {
@@ -1430,6 +1446,22 @@
         }
       }
     },
+    "Could not open %@: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Could not open %1$@: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir %1$@: %2$@"
+          }
+        }
+      }
+    },
     "Could not open the link on the phone: %@": {
       "localizations": {
         "es": {
@@ -1446,6 +1478,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo leer la versión de scrcpy."
+          }
+        }
+      }
+    },
+    "Could not send %@: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Could not send %1$@: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo enviar %1$@: %2$@"
           }
         }
       }
@@ -2952,6 +3000,16 @@
         }
       }
     },
+    "Open App on Phone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir app en el teléfono"
+          }
+        }
+      }
+    },
     "Open Copied Link on Phone": {
       "localizations": {
         "es": {
@@ -3997,6 +4055,26 @@
         }
       }
     },
+    "Send File to Phone…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar archivo al teléfono…"
+          }
+        }
+      }
+    },
+    "Sent to phone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado al teléfono"
+          }
+        }
+      }
+    },
     "Sent: %@ (keycode %lld)": {
       "localizations": {
         "en": {
@@ -4215,6 +4293,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Detener"
+          }
+        }
+      }
+    },
+    "Stop All": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener todos"
           }
         }
       }

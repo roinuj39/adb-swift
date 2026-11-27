@@ -12,12 +12,16 @@ actor ADBClient {
     /// Executes an external binary and returns its raw stdout/stderr Data.
     func executeProcess(
         executablePath: String,
-        arguments: [String]
+        arguments: [String],
+        extraEnvironment: [String: String] = [:]
     ) async throws -> CommandOutput {
         try await withCheckedThrowingContinuation { continuation in
             let process = Process()
             process.executableURL = URL(fileURLWithPath: executablePath)
             process.arguments = arguments
+            if !extraEnvironment.isEmpty {
+                process.environment = ProcessInfo.processInfo.environment.merging(extraEnvironment) { $1 }
+            }
 
             let stdoutPipe = Pipe()
             let stderrPipe = Pipe()

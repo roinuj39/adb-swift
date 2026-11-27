@@ -14,8 +14,8 @@ struct MainWorkspaceView: View {
             detailContent
         }
         .dropDestination(for: URL.self) { urls, _ in
-            guard urls.contains(where: QuickActions.isAPK) else { return false }
-            QuickActions.installAPKs(urls, workspace: workspace)
+            guard !urls.isEmpty else { return false }
+            QuickActions.handleDroppedFiles(urls, workspace: workspace)
             return true
         }
         .navigationTitle(workspace.selectedPanel.title)

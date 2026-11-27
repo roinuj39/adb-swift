@@ -8,6 +8,9 @@ struct StatusMenuIcon: View {
 
     var body: some View {
         Image(systemName: manager.isRecording ? "record.circle" : manager.isMirroring || manager.isClipboardSyncing ? "iphone.radiowaves.left.and.right" : "iphone")
+            .task(id: ScrcpyCompanionOverlayManager.activeDevice(in: workspace)?.id) {
+                await QuickActions.refreshPhoneApps(workspace: workspace)
+            }
             .task {
                 // Window may never open (or be closed); the menu still needs live devices.
                 workspace.settings.applyAppearance()
@@ -37,10 +40,24 @@ struct StatusMenu: View {
 
         Divider()
 
-        Toggle("Mirroring", isOn: Binding(
-            get: { manager.isMirroring },
-            set: { _ in manager.toggleMirroring(workspace: workspace) }
-        ))
+        if ready.count > 1 {
+            Menu("Mirroring") {
+                ForEach(ready) { device in
+                    Toggle("\(device.displayName) · \(device.connectionBadgeText)", isOn: Binding(
+                        get: { manager.isMirroring(device.id) },
+                        set: { _ in manager.toggleMirroring(device: device, workspace: workspace) }
+                    ))
+                }
+                Divider()
+                Button("Stop All") { manager.stopMirroring() }
+                    .disabled(!manager.isMirroring)
+            }
+        } else {
+            Toggle("Mirroring", isOn: Binding(
+                get: { manager.isMirroring },
+                set: { _ in manager.toggleMirroring(workspace: workspace) }
+            ))
+        }
 
         Toggle("Sync Clipboard", isOn: Binding(
             get: { manager.isClipboardSyncing },
@@ -58,8 +75,16 @@ struct StatusMenu: View {
             .disabled(ready.isEmpty)
         Button("Install APK…") { QuickActions.promptInstallAPK(workspace: workspace) }
             .disabled(ready.isEmpty)
+        Button("Send File to Phone…") { QuickActions.promptSendFiles(workspace: workspace) }
+            .disabled(ready.isEmpty)
         Button("Open Copied Link on Phone") { QuickActions.openCopiedLinkOnPhone(workspace: workspace) }
             .disabled(ready.isEmpty)
+        Menu("Open App on Phone") {
+            ForEach(manager.phoneApps) { app in
+                Button(app.name) { QuickActions.openPhoneApp(app, workspace: workspace) }
+            }
+        }
+        .disabled(manager.phoneApps.isEmpty)
         if QuickActions.wifiCandidate(workspace) != nil {
             Button("Connect over Wi-Fi") { QuickActions.connectOverWiFi(workspace: workspace) }
         }

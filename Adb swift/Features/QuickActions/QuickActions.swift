@@ -16,15 +16,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// APKs dropped on the Dock icon or opened from Finder.
+    /// Files dropped on the Dock icon or opened from Finder.
     func application(_ application: NSApplication, open urls: [URL]) {
-        QuickActions.installAPKs(urls, workspace: workspace)
+        QuickActions.handleDroppedFiles(urls, workspace: workspace)
     }
 }
 
 /// One-shot actions shared by the menu bar, the main window and the Dock.
 enum QuickActions {
     private static var manager: ScrcpyCompanionOverlayManager { .shared }
+
+    // MARK: - Dropped files
+
+    /// APKs get installed; anything else is copied to the phone's Download folder.
+    static func handleDroppedFiles(_ urls: [URL], workspace: ADBWorkspaceState) {
+        installAPKs(urls.filter(isAPK), workspace: workspace)
+        sendFiles(urls.filter { !isAPK($0) }, workspace: workspace)
+    }
+
+    static func promptSendFiles(workspace: ADBWorkspaceState) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = true
+        NSApp.activate()
+        guard panel.runModal() == .OK else { return }
+        sendFiles(panel.urls, workspace: workspace)
+    }
+
+    static func sendFiles(_ urls: [URL], workspace: ADBWorkspaceState) {
+        guard !urls.isEmpty else { return }
+        Task {
+            if workspace.devices.isEmpty { await workspace.refreshEnvironmentAndDevices() }
+            guard let (adbPath, device) = target(workspace) else { return }
+            for url in urls {
+                do {
+                    try await workspace.client.pushFile(localURL: url, remoteDestination: "/sdcard/Download/", adbPath: adbPath, deviceSerial: device.id)
+                    notify(String(localized: "Sent to phone"), String(localized: "\(url.lastPathComponent) is in Downloads on \(device.displayName)."))
+                } catch {
+                    manager.lastError = String(localized: "Could not send \(url.lastPathComponent): \(error.localizedDescription)")
+                }
+            }
+        }
+    }
 
     // MARK: - APK install
 
@@ -124,6 +157,64 @@ enum QuickActions {
         }
     }
 
+    // MARK: - Phone apps
+
+    /// Apps with a launcher icon on the active device, shown in the menu bar.
+    static func refreshPhoneApps(workspace: ADBWorkspaceState) async {
+        guard let adbPath = workspace.settings.resolvedADBPath,
+              let device = ScrcpyCompanionOverlayManager.activeDevice(in: workspace) else {
+            manager.phoneApps = []
+            return
+        }
+        let launcher = (try? await workspace.client.runADB(
+            adbPath: adbPath,
+            arguments: ["shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER"],
+            deviceSerial: device.id
+        )) ?? ""
+        // scrcpy asks Android for the real app names; without it, names are guessed from package ids.
+        var labels = ""
+        if let scrcpyPath = workspace.settings.resolvedScrcpyPath,
+           let output = try? await workspace.client.executeProcess(
+               executablePath: scrcpyPath, arguments: ["-s", device.id, "--list-apps"], extraEnvironment: ["ADB": adbPath]) {
+            labels = String(decoding: output.stdout, as: UTF8.self)
+        }
+        manager.phoneApps = phoneApps(launcherActivities: launcher, scrcpyAppList: labels)
+    }
+
+    /// `launcherActivities`: `cmd package query-activities --brief` output, one `package/activity` per app.
+    /// `scrcpyAppList`: `scrcpy --list-apps` lines like ` * Settings      com.android.settings`.
+    nonisolated static func phoneApps(launcherActivities: String, scrcpyAppList: String) -> [PhoneApp] {
+        var labels: [String: String] = [:]
+        for line in scrcpyAppList.split(separator: "\n") where line.hasPrefix(" * ") || line.hasPrefix(" - ") {
+            let fields = line.dropFirst(3).split(separator: " ", omittingEmptySubsequences: true)
+            guard fields.count >= 2, let package = fields.last else { continue }
+            labels[String(package)] = fields.dropLast().joined(separator: " ")
+        }
+        var seen = Set<String>()
+        let packages = launcherActivities.split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { $0.contains("/") && !$0.contains("=") && !$0.contains(" ") }
+            .compactMap { $0.split(separator: "/").first.map(String.init) }
+            .filter { seen.insert($0).inserted }
+        let names = packages.map { labels[$0] ?? ADBAppPackage(packageName: $0, isSystemApp: false, isEnabled: true, apkPath: nil).displayName }
+        return zip(packages, names)
+            // Two apps with the same name would be indistinguishable, so those show their package too.
+            .map { package, name in PhoneApp(packageName: package, name: names.filter { $0 == name }.count > 1 ? "\(name) (\(package))" : name) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    static func openPhoneApp(_ app: PhoneApp, workspace: ADBWorkspaceState) {
+        guard let (adbPath, device) = target(workspace) else { return }
+        let client = workspace.client
+        Task {
+            do {
+                try await client.launchApp(packageName: app.packageName, adbPath: adbPath, deviceSerial: device.id)
+            } catch {
+                manager.lastError = String(localized: "Could not open \(app.name): \(error.localizedDescription)")
+            }
+        }
+    }
+
     // MARK: - Launch at login
 
     static var launchesAtLogin: Bool { SMAppService.mainApp.status == .enabled }
@@ -174,4 +265,10 @@ enum QuickActions {
         }
         return (adbPath, device)
     }
+}
+
+nonisolated struct PhoneApp: Identifiable, Hashable, Sendable {
+    let packageName: String
+    let name: String
+    var id: String { packageName }
 }

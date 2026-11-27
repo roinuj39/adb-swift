@@ -39,14 +39,24 @@ final class ScrcpyCompanionOverlayManager {
 
     var lastError: String?
 
-    /// PID owning the visible scrcpy window, nil when no mirroring window is on screen.
+    /// Launcher apps on the active device, for the menu bar.
+    var phoneApps: [PhoneApp] = []
+
+    /// Running scrcpy sessions we launched, by device serial; several phones can mirror at once.
+    private(set) var mirrorSessions: [String: pid_t] = [:]
+    var isMirroring: Bool { !mirrorSessions.isEmpty }
+    func isMirroring(_ serial: String) -> Bool { mirrorSessions[serial] != nil }
+
+    /// PID owning the frontmost scrcpy window, which the control bar is docked to.
     private(set) var mirrorPID: pid_t?
-    var isMirroring: Bool { mirrorPID != nil }
+    /// Device the docked control bar acts on.
+    var dockedSerial: String? {
+        mirrorPID.flatMap { pid in mirrorSessions.first { $0.value == pid }?.key }
+    }
 
     @ObservationIgnored private var panel: NSPanel?
     @ObservationIgnored private var trackingTimer: Timer?
     @ObservationIgnored private weak var workspace: ADBWorkspaceState?
-    @ObservationIgnored private var trackedPIDs: Set<pid_t> = []
 
     private let panelWidth: CGFloat = 68
 
@@ -74,16 +84,26 @@ final class ScrcpyCompanionOverlayManager {
 
     // MARK: - Mirroring session
 
+    /// Menu shortcut: stops every session if any is running, otherwise mirrors the active device.
     func toggleMirroring(workspace: ADBWorkspaceState) {
         isMirroring ? stopMirroring() : startMirroring(workspace: workspace)
     }
 
+    func toggleMirroring(device: ADBDevice, workspace: ADBWorkspaceState) {
+        isMirroring(device.id) ? stopMirroring(serial: device.id) : startMirroring(device: device, workspace: workspace)
+    }
+
     func startMirroring(workspace: ADBWorkspaceState) {
-        startMonitoring(workspace: workspace)
         guard let device = Self.activeDevice(in: workspace) else {
             lastError = String(localized: "Connect and authorize an Android device to start mirroring.")
             return
         }
+        startMirroring(device: device, workspace: workspace)
+    }
+
+    func startMirroring(device: ADBDevice, workspace: ADBWorkspaceState) {
+        startMonitoring(workspace: workspace)
+        guard !isMirroring(device.id) else { return }
         guard let adbPath = workspace.settings.resolvedADBPath else {
             lastError = String(localized: "adb not found. Set its path in Settings.")
             return
@@ -97,13 +117,12 @@ final class ScrcpyCompanionOverlayManager {
         let options = device.isWireless ? wifiOptions : usbOptions
         Task {
             do {
-                let pid = try await workspace.client.launchScrcpy(
+                mirrorSessions[device.id] = try await workspace.client.launchScrcpy(
                     scrcpyPath: scrcpyPath,
                     adbPath: adbPath,
                     deviceSerial: device.id,
                     options: options
                 )
-                trackedPIDs.insert(pid)
             } catch {
                 lastError = error.localizedDescription
             }
@@ -111,24 +130,34 @@ final class ScrcpyCompanionOverlayManager {
     }
 
     func stopMirroring() {
-        if let mirrorPID { kill(mirrorPID, SIGTERM) }
-        trackedPIDs.forEach { kill($0, SIGTERM) }
-        trackedPIDs.removeAll()
+        // Also covers a scrcpy window the user launched outside the app.
+        if let mirrorPID, dockedSerial == nil { kill(mirrorPID, SIGTERM) }
+        mirrorSessions.values.forEach { kill($0, SIGTERM) }
+        mirrorSessions.removeAll()
     }
 
-    /// Relaunches scrcpy so changed options take effect.
+    func stopMirroring(serial: String) {
+        if let pid = mirrorSessions.removeValue(forKey: serial) { kill(pid, SIGTERM) }
+    }
+
+    /// Relaunches every running session so changed options take effect.
     func restartMirroring() {
         guard let workspace else { return }
+        let serials = Array(mirrorSessions.keys)
         stopMirroring()
         Task {
             try? await Task.sleep(for: .milliseconds(600))
-            startMirroring(workspace: workspace)
+            for device in workspace.devices where serials.contains(device.id) {
+                startMirroring(device: device, workspace: workspace)
+            }
         }
     }
 
-    func registerLaunchedPID(_ pid: pid_t, workspace: ADBWorkspaceState) {
-        trackedPIDs.insert(pid)
-        startMonitoring(workspace: workspace)
+    /// Drops sessions whose scrcpy exited (window closed, phone unplugged).
+    private func pruneEndedSessions() {
+        // waitpid also reaps it; ECHILD means Foundation already did, so it is gone either way.
+        let alive = mirrorSessions.filter { waitpid($0.value, nil, WNOHANG) == 0 }
+        if alive.count != mirrorSessions.count { mirrorSessions = alive }
     }
 
     // MARK: - Background clipboard sync
@@ -254,6 +283,7 @@ final class ScrcpyCompanionOverlayManager {
     }
 
     private func updateOverlayPositionAndVisibility() {
+        pruneEndedSessions()
         let window = findScrcpyWindow()
         if mirrorPID != window?.pid { mirrorPID = window?.pid }
 
@@ -299,7 +329,7 @@ final class ScrcpyCompanionOverlayManager {
             guard let layer = entry[kCGWindowLayer as String] as? Int, layer <= NSWindow.Level.floating.rawValue,
                   let ownerPID = entry[kCGWindowOwnerPID as String] as? pid_t else { continue }
             let ownerName = (entry[kCGWindowOwnerName as String] as? String)?.lowercased() ?? ""
-            guard trackedPIDs.contains(ownerPID) || ownerName.contains("scrcpy") else { continue }
+            guard mirrorSessions.values.contains(ownerPID) || ownerName.contains("scrcpy") else { continue }
 
             if let boundsDict = entry[kCGWindowBounds as String] as? NSDictionary,
                let rect = CGRect(dictionaryRepresentation: boundsDict),
@@ -485,7 +515,7 @@ private struct ScrcpyDockedToolbarView: View {
                 Divider()
 
                 dockButton("Stop", symbol: "stop.fill", tint: .red) {
-                    manager.stopMirroring()
+                    if let serial = manager.dockedSerial { manager.stopMirroring(serial: serial) } else { manager.stopMirroring() }
                 }
             }
         }
@@ -535,8 +565,8 @@ private struct ScrcpyDockedToolbarView: View {
 
     private func runADB(_ work: @escaping (ADBClient, String, String) async throws -> Void) {
         guard let adbPath = workspace.settings.resolvedADBPath,
-              let device = ScrcpyCompanionOverlayManager.activeDevice(in: workspace) else { return }
+              let serial = manager.dockedSerial ?? ScrcpyCompanionOverlayManager.activeDevice(in: workspace)?.id else { return }
         let client = workspace.client
-        Task { try? await work(client, adbPath, device.id) }
+        Task { try? await work(client, adbPath, serial) }
     }
 }
