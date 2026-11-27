@@ -209,6 +209,8 @@ enum QuickActions {
         Task {
             do {
                 try await client.launchApp(packageName: app.packageName, adbPath: adbPath, deviceSerial: device.id)
+                // Opening an app you can't see on the Mac is pointless; no-op if already mirroring.
+                manager.startMirroring(device: device, workspace: workspace)
             } catch {
                 manager.lastError = String(localized: "Could not open \(app.name): \(error.localizedDescription)")
             }
