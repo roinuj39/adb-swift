@@ -4,6 +4,7 @@ struct MainWorkspaceView: View {
     @Bindable var workspace: ADBWorkspaceState
     @State private var isShowingDeviceManager = false
     @State private var isShowingSettingsSheet = false
+    @Bindable private var mirroring = ScrcpyCompanionOverlayManager.shared
 
     var body: some View {
         NavigationSplitView {
@@ -35,6 +36,14 @@ struct MainWorkspaceView: View {
                         }
                     }
             }
+        }
+        .alert(
+            "Mirroring",
+            isPresented: Binding(get: { mirroring.lastError != nil }, set: { if !$0 { mirroring.lastError = nil } })
+        ) {
+            Button("OK") {}
+        } message: {
+            Text(mirroring.lastError ?? "")
         }
         .task {
             workspace.startMonitoring()
@@ -97,6 +106,13 @@ struct MainWorkspaceView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
+                if device.state.isReady {
+                    mirroringButton
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 4)
+                }
             } else {
                 HStack(spacing: 8) {
                     Image(systemName: "iphone.slash")
@@ -117,6 +133,9 @@ struct MainWorkspaceView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
+            mirroringButton
+                .disabled(!mirroring.isMirroring && ScrcpyCompanionOverlayManager.activeDevice(in: workspace) == nil)
+
             devicePickerMenu
 
             Button {
@@ -153,6 +172,19 @@ struct MainWorkspaceView: View {
             }
             .help("Configurar rutas de ADB, Emulator y Scrcpy")
         }
+    }
+
+    private var mirroringButton: some View {
+        Button {
+            mirroring.toggleMirroring(workspace: workspace)
+        } label: {
+            Label(
+                mirroring.isMirroring ? "Detener Mirroring" : "Mirroring",
+                systemImage: mirroring.isMirroring ? "stop.circle.fill" : "iphone.gen3.radiowaves.left.and.right"
+            )
+            .frame(maxWidth: .infinity)
+        }
+        .help("Ver y controlar la pantalla del teléfono (⇧⌘M)")
     }
 
     private var devicePickerMenu: some View {

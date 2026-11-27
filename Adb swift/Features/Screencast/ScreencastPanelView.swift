@@ -5,13 +5,11 @@ struct ScreencastPanelView: View {
     @Bindable var workspace: ADBWorkspaceState
     let device: ADBDevice
 
-    @State private var options = ScrcpyLaunchOptions()
+    @Bindable private var mirroring = ScrcpyCompanionOverlayManager.shared
     @State private var isLiveMirrorActive: Bool = false
     @State private var liveFrameImage: NSImage?
     @State private var quickTextInput: String = ""
     @State private var isShowingScrcpyConfig: Bool = false
-    @State private var statusMessage: String?
-    @State private var errorMessage: String?
 
     var body: some View {
         HSplitView {
@@ -193,18 +191,6 @@ struct ScreencastPanelView: View {
                         .padding(.top, 10)
                 }
                 .font(.subheadline.weight(.semibold))
-
-                if let statusMessage {
-                    Text(statusMessage)
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                }
-
-                if let errorMessage {
-                    Text(errorMessage)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
             }
             .padding(16)
         }
@@ -219,18 +205,21 @@ struct ScreencastPanelView: View {
                 Label("Ventana Externa scrcpy", systemImage: "tv.and.mediabox")
                     .font(.headline)
                 Spacer()
-                Text("\(options.maxFPS) FPS")
+                Text("\(mirroring.options.maxFPS) FPS")
                     .font(.caption2.weight(.bold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(Color.accentColor.opacity(0.15), in: Capsule())
             }
 
-            if let scrcpyPath = workspace.settings.resolvedScrcpyPath {
+            if workspace.settings.resolvedScrcpyPath != nil {
                 Button {
-                    launchExternalScrcpy(path: scrcpyPath)
+                    mirroring.toggleMirroring(workspace: workspace)
                 } label: {
-                    Label("Abrir scrcpy (60/120 FPS)", systemImage: "play.rectangle.on.rectangle.fill")
+                    Label(
+                        mirroring.isMirroring ? "Detener Mirroring" : "Iniciar Mirroring (⇧⌘M)",
+                        systemImage: mirroring.isMirroring ? "stop.circle.fill" : "play.rectangle.on.rectangle.fill"
+                    )
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -391,35 +380,8 @@ struct ScreencastPanelView: View {
     // MARK: - 6. Scrcpy Parameters Form
 
     private var scrcpyParametersForm: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Picker("Resolución Máx.", selection: $options.maxSize) {
-                Text("Original").tag(0)
-                Text("1920 px").tag(1920)
-                Text("1280 px").tag(1280)
-                Text("1024 px").tag(1024)
-            }
-
-            Picker("Bitrate de Video", selection: $options.bitRateMbps) {
-                Text("4 Mbps").tag(4)
-                Text("8 Mbps").tag(8)
-                Text("16 Mbps").tag(16)
-                Text("24 Mbps").tag(24)
-            }
-
-            Picker("Límite de FPS", selection: $options.maxFPS) {
-                Text("30 FPS").tag(30)
-                Text("60 FPS").tag(60)
-                Text("120 FPS").tag(120)
-            }
-
-            Divider()
-
-            Toggle("Mantener pantalla activa (--stay-awake)", isOn: $options.stayAwake)
-            Toggle("Apagar pantalla física (--turn-screen-off)", isOn: $options.turnScreenOff)
-            Toggle("Siempre visible (--always-on-top)", isOn: $options.alwaysOnTop)
-            Toggle("Mostrar toques (--show-touches)", isOn: $options.showTouches)
-        }
-        .font(.caption)
+        MirroringOptionsForm(options: $mirroring.options)
+            .font(.caption)
     }
 
     // MARK: - UI Component Builders
@@ -523,24 +485,5 @@ struct ScreencastPanelView: View {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         try? await workspace.client.sendTap(x: x, y: y, adbPath: adbPath, deviceSerial: device.id)
         await delayedRefreshFrame()
-    }
-
-    private func launchExternalScrcpy(path: String) {
-        guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        Task {
-            do {
-                let pid = try await workspace.client.launchScrcpy(
-                    scrcpyPath: path,
-                    adbPath: adbPath,
-                    deviceSerial: device.id,
-                    options: options
-                )
-                ScrcpyCompanionOverlayManager.shared.registerLaunchedPID(pid, workspace: workspace)
-                statusMessage = "Sesión de scrcpy iniciada con barra lateral acoplada."
-                errorMessage = nil
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
     }
 }

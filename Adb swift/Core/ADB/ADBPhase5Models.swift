@@ -150,14 +150,27 @@ private nonisolated final class UIAutomatorXMLParserDelegate: NSObject, XMLParse
 
 // MARK: - Screencast Models
 
-nonisolated struct ScrcpyLaunchOptions: Sendable {
-    var maxSize: Int = 0 // 0 = original
-    var bitRateMbps: Int = 8
+nonisolated struct ScrcpyLaunchOptions: Codable, Equatable, Sendable {
+    var maxSize: Int = 1920 // 0 = original
+    var bitRateMbps: Int = 16
     var maxFPS: Int = 60
     var stayAwake: Bool = true
     var turnScreenOff: Bool = false
-    var alwaysOnTop: Bool = false
+    var alwaysOnTop: Bool = true
     var showTouches: Bool = false
+    var forwardAudio: Bool = true
+    /// scrcpy --video-buffer: trades a fixed delay for absorbing Wi-Fi jitter spikes. 0 = lowest latency.
+    var videoBufferMs: Int = 0
+
+    /// One-click preset: Wi-Fi gets a lighter stream to keep latency low, USB gets full quality.
+    static func recommended(wireless: Bool) -> ScrcpyLaunchOptions {
+        var options = ScrcpyLaunchOptions()
+        if wireless {
+            options.maxSize = 1280
+            options.bitRateMbps = 8
+        }
+        return options
+    }
 }
 
 // MARK: - Bugreport Models

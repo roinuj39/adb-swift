@@ -10,6 +10,18 @@ struct MyApp: App {
                 .frame(minWidth: 960, minHeight: 620)
         }
         .defaultSize(width: 1180, height: 760)
+        .commands {
+            CommandMenu("Mirroring") {
+                Button("Iniciar / Detener Mirroring") {
+                    ScrcpyCompanionOverlayManager.shared.toggleMirroring(workspace: workspace)
+                }
+                .keyboardShortcut("m", modifiers: [.command, .shift])
+
+                Button("Reiniciar con ajustes actuales") {
+                    ScrcpyCompanionOverlayManager.shared.restartMirroring()
+                }
+            }
+        }
 
         Settings {
             SettingsView(workspace: workspace)

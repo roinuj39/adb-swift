@@ -2,24 +2,137 @@ import AppKit
 import CoreGraphics
 import SwiftUI
 
-/// Automatically detects any running `scrcpy` window on macOS (e.g. "SM-S931B")
-/// and docks a floating hardware & navigation control bar right onto its edge,
-/// moving in lockstep with the `scrcpy` window.
+/// One-click phone mirroring (scrcpy) plus a floating control bar docked to the
+/// scrcpy window that moves with it. The bar can be collapsed and holds the
+/// mirroring settings, so everything is reachable from the mirroring window itself.
+@Observable
 @MainActor
 final class ScrcpyCompanionOverlayManager {
     static let shared = ScrcpyCompanionOverlayManager()
 
-    private var panel: NSPanel?
-    private var trackingTimer: Timer?
-    private weak var workspace: ADBWorkspaceState?
-    private var trackedPIDs: Set<pid_t> = []
-    private var isCollapsed: Bool = false
+    private static let usbOptionsKey = "aya.mirroring.options.usb"
+    private static let wifiOptionsKey = "aya.mirroring.options.wifi"
+    private static let collapsedKey = "aya.mirroring.controlsCollapsed"
+
+    private var usbOptions: ScrcpyLaunchOptions {
+        didSet { Self.save(usbOptions, forKey: Self.usbOptionsKey) }
+    }
+
+    private var wifiOptions: ScrcpyLaunchOptions {
+        didSet { Self.save(wifiOptions, forKey: Self.wifiOptionsKey) }
+    }
+
+    /// True when the active device is connected over Wi-Fi; picks which settings profile is used.
+    var isWirelessTarget: Bool {
+        workspace.flatMap(Self.activeDevice(in:))?.isWireless ?? false
+    }
+
+    /// Settings profile for the active device's connection (Wi-Fi or USB).
+    var options: ScrcpyLaunchOptions {
+        get { isWirelessTarget ? wifiOptions : usbOptions }
+        set { if isWirelessTarget { wifiOptions = newValue } else { usbOptions = newValue } }
+    }
+
+    var isCollapsed: Bool {
+        didSet { UserDefaults.standard.set(isCollapsed, forKey: Self.collapsedKey) }
+    }
+
+    var lastError: String?
+
+    /// PID owning the visible scrcpy window, nil when no mirroring window is on screen.
+    private(set) var mirrorPID: pid_t?
+    var isMirroring: Bool { mirrorPID != nil }
+
+    @ObservationIgnored private var panel: NSPanel?
+    @ObservationIgnored private var trackingTimer: Timer?
+    @ObservationIgnored private weak var workspace: ADBWorkspaceState?
+    @ObservationIgnored private var trackedPIDs: Set<pid_t> = []
 
     private let panelWidth: CGFloat = 68
-    private let expandedHeight: CGFloat = 540
-    private let collapsedHeight: CGFloat = 48
 
-    private init() {}
+    private init() {
+        let defaults = UserDefaults.standard
+        usbOptions = Self.load(forKey: Self.usbOptionsKey) ?? .recommended(wireless: false)
+        wifiOptions = Self.load(forKey: Self.wifiOptionsKey) ?? .recommended(wireless: true)
+        isCollapsed = defaults.bool(forKey: Self.collapsedKey)
+    }
+
+    private static func load(forKey key: String) -> ScrcpyLaunchOptions? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(ScrcpyLaunchOptions.self, from: $0) }
+    }
+
+    private static func save(_ options: ScrcpyLaunchOptions, forKey key: String) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(options), forKey: key)
+    }
+
+    // MARK: - Mirroring session
+
+    func toggleMirroring(workspace: ADBWorkspaceState) {
+        isMirroring ? stopMirroring() : startMirroring(workspace: workspace)
+    }
+
+    func startMirroring(workspace: ADBWorkspaceState) {
+        startMonitoring(workspace: workspace)
+        guard let device = Self.activeDevice(in: workspace) else {
+            lastError = "Conecta y autoriza un dispositivo Android para iniciar el mirroring."
+            return
+        }
+        guard let adbPath = workspace.settings.resolvedADBPath else {
+            lastError = "No se encontró adb. Configura su ruta en Ajustes."
+            return
+        }
+        guard let scrcpyPath = workspace.settings.resolvedScrcpyPath else {
+            // ponytail: fallback is the built-in screenshot mirror; scrcpy is the real thing.
+            workspace.selectedPanel = .screencast
+            lastError = "Para un mirroring fluido instala scrcpy con 'brew install scrcpy'. Mientras tanto se abrió el espejo integrado."
+            return
+        }
+        let options = device.isWireless ? wifiOptions : usbOptions
+        Task {
+            do {
+                let pid = try await workspace.client.launchScrcpy(
+                    scrcpyPath: scrcpyPath,
+                    adbPath: adbPath,
+                    deviceSerial: device.id,
+                    options: options
+                )
+                trackedPIDs.insert(pid)
+            } catch {
+                lastError = error.localizedDescription
+            }
+        }
+    }
+
+    func stopMirroring() {
+        if let mirrorPID { kill(mirrorPID, SIGTERM) }
+        trackedPIDs.forEach { kill($0, SIGTERM) }
+        trackedPIDs.removeAll()
+    }
+
+    /// Relaunches scrcpy so changed options take effect.
+    func restartMirroring() {
+        guard let workspace else { return }
+        stopMirroring()
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            startMirroring(workspace: workspace)
+        }
+    }
+
+    func registerLaunchedPID(_ pid: pid_t, workspace: ADBWorkspaceState) {
+        trackedPIDs.insert(pid)
+        startMonitoring(workspace: workspace)
+    }
+
+    static func activeDevice(in workspace: ADBWorkspaceState) -> ADBDevice? {
+        let ready = workspace.devices.filter { $0.state.isReady }
+        guard let device = workspace.selectedDevice.flatMap({ $0.state.isReady ? $0 : nil }) ?? ready.first else { return nil }
+        // Same phone connected over USB and Wi-Fi (mDNS serial embeds the USB serial): mirror over USB, far less latency.
+        guard device.isWireless else { return device }
+        return ready.first { !$0.isWireless && !$0.isEmulator && device.id.contains($0.id) } ?? device
+    }
+
+    // MARK: - Docked overlay
 
     func startMonitoring(workspace: ADBWorkspaceState) {
         self.workspace = workspace
@@ -35,43 +148,29 @@ final class ScrcpyCompanionOverlayManager {
         updateOverlayPositionAndVisibility()
     }
 
-    func registerLaunchedPID(_ pid: pid_t, workspace: ADBWorkspaceState) {
-        self.trackedPIDs.insert(pid)
-        startMonitoring(workspace: workspace)
-    }
-
     private func updateOverlayPositionAndVisibility() {
-        guard let workspace,
-              let device = workspace.selectedDevice ?? workspace.devices.first(where: { $0.state.isReady }) else {
+        let window = findScrcpyWindow()
+        if mirrorPID != window?.pid { mirrorPID = window?.pid }
+
+        guard let workspace, let scrcpyQuartzBounds = window?.bounds else {
             hidePanel()
             return
         }
 
-        guard let scrcpyQuartzBounds = findScrcpyWindowQuartzBounds() else {
-            hidePanel()
-            return
-        }
-
-        ensurePanelExists(workspace: workspace, device: device)
-        guard let panel else { return }
+        let panel = ensurePanel(workspace: workspace)
 
         // Convert Quartz top-left screen coordinates to AppKit bottom-left coordinates
         let primaryScreenHeight = NSScreen.screens.first?.frame.height ?? 1080
         let scrcpyAppKitTop = primaryScreenHeight - scrcpyQuartzBounds.origin.y
-        let scrcpyAppKitRight = scrcpyQuartzBounds.maxX
-        let scrcpyAppKitLeft = scrcpyQuartzBounds.origin.x
-
-        let targetHeight = isCollapsed
-            ? collapsedHeight
-            : min(expandedHeight, max(360, scrcpyQuartzBounds.height - 28))
+        let targetHeight = panel.contentView?.fittingSize.height ?? 480
 
         // Prefer docking on the right side of the scrcpy window; if too close to screen edge, dock on the left
         let screenMaxX = NSScreen.screens.map(\.frame.maxX).max() ?? 1920
         let xPos: CGFloat
-        if scrcpyAppKitRight + panelWidth + 10 <= screenMaxX {
-            xPos = scrcpyAppKitRight + 6
+        if scrcpyQuartzBounds.maxX + panelWidth + 10 <= screenMaxX {
+            xPos = scrcpyQuartzBounds.maxX + 6
         } else {
-            xPos = max(8, scrcpyAppKitLeft - panelWidth - 6)
+            xPos = max(8, scrcpyQuartzBounds.minX - panelWidth - 6)
         }
 
         let yPos = scrcpyAppKitTop - targetHeight - 28
@@ -80,95 +179,51 @@ final class ScrcpyCompanionOverlayManager {
         if panel.frame != targetFrame {
             panel.setFrame(targetFrame, display: true)
         }
-
         if !panel.isVisible {
             panel.orderFrontRegardless()
         }
     }
 
-    private func findScrcpyWindowQuartzBounds() -> CGRect? {
+    private func findScrcpyWindow() -> (bounds: CGRect, pid: pid_t)? {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         guard let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
             return nil
         }
 
         for entry in windowList {
-            guard let layer = entry[kCGWindowLayer as String] as? Int, layer == 0 else { continue }
+            guard let layer = entry[kCGWindowLayer as String] as? Int, layer <= NSWindow.Level.floating.rawValue,
+                  let ownerPID = entry[kCGWindowOwnerPID as String] as? pid_t else { continue }
             let ownerName = (entry[kCGWindowOwnerName as String] as? String)?.lowercased() ?? ""
-            let ownerPID = entry[kCGWindowOwnerPID as String] as? pid_t
-
-            let isScrcpyProcess = (ownerPID != nil && trackedPIDs.contains(ownerPID!)) || ownerName.contains("scrcpy")
-            guard isScrcpyProcess else { continue }
+            guard trackedPIDs.contains(ownerPID) || ownerName.contains("scrcpy") else { continue }
 
             if let boundsDict = entry[kCGWindowBounds as String] as? NSDictionary,
                let rect = CGRect(dictionaryRepresentation: boundsDict),
                rect.width > 120, rect.height > 180 {
-                return rect
+                return (rect, ownerPID)
             }
         }
         return nil
     }
 
-    private func ensurePanelExists(workspace: ADBWorkspaceState, device: ADBDevice) {
-        if panel == nil {
-            let newPanel = NSPanel(
-                contentRect: NSRect(x: 0, y: 0, width: panelWidth, height: expandedHeight),
-                styleMask: [.borderless, .nonactivatingPanel],
-                backing: .buffered,
-                defer: false
-            )
-            newPanel.isFloatingPanel = true
-            newPanel.level = .floating
-            newPanel.backgroundColor = .clear
-            newPanel.isOpaque = false
-            newPanel.hasShadow = true
-            newPanel.hidesOnDeactivate = false
-            newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            self.panel = newPanel
-        }
-
-        let rootView = ScrcpyDockedToolbarView(
-            workspace: workspace,
-            device: device,
-            isCollapsed: isCollapsed,
-            onToggleCollapse: { [weak self] in
-                guard let self else { return }
-                self.isCollapsed.toggle()
-                self.panel?.contentView = NSHostingView(
-                    rootView: ScrcpyDockedToolbarView(
-                        workspace: workspace,
-                        device: device,
-                        isCollapsed: self.isCollapsed,
-                        onToggleCollapse: { [weak self] in
-                            self?.isCollapsed.toggle()
-                            self?.refreshPanelContent()
-                        }
-                    )
-                )
-                self.updateOverlayPositionAndVisibility()
-            }
+    private func ensurePanel(workspace: ADBWorkspaceState) -> NSPanel {
+        if let panel { return panel }
+        let newPanel = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: panelWidth, height: 480),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
         )
-
-        if panel?.contentView == nil {
-            panel?.contentView = NSHostingView(rootView: rootView)
-        }
-    }
-
-    private func refreshPanelContent() {
-        guard let workspace,
-              let device = workspace.selectedDevice ?? workspace.devices.first(where: { $0.state.isReady }) else { return }
-        panel?.contentView = NSHostingView(
-            rootView: ScrcpyDockedToolbarView(
-                workspace: workspace,
-                device: device,
-                isCollapsed: isCollapsed,
-                onToggleCollapse: { [weak self] in
-                    self?.isCollapsed.toggle()
-                    self?.refreshPanelContent()
-                    self?.updateOverlayPositionAndVisibility()
-                }
-            )
-        )
+        newPanel.isFloatingPanel = true
+        // Above scrcpy's own --always-on-top window (which uses the floating level).
+        newPanel.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+        newPanel.backgroundColor = .clear
+        newPanel.isOpaque = false
+        newPanel.hasShadow = true
+        newPanel.hidesOnDeactivate = false
+        newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        newPanel.contentView = NSHostingView(rootView: ScrcpyDockedToolbarView(manager: self, workspace: workspace))
+        panel = newPanel
+        return newPanel
     }
 
     private func hidePanel() {
@@ -178,73 +233,154 @@ final class ScrcpyCompanionOverlayManager {
     }
 }
 
+// MARK: - Shared mirroring options form
+
+struct MirroringOptionsForm: View {
+    @Binding var options: ScrcpyLaunchOptions
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Resolución máx.", selection: $options.maxSize) {
+                Text("Original").tag(0)
+                Text("1920 px").tag(1920)
+                Text("1280 px").tag(1280)
+                Text("1024 px").tag(1024)
+            }
+
+            Picker("Bitrate", selection: $options.bitRateMbps) {
+                Text("4 Mbps").tag(4)
+                Text("8 Mbps").tag(8)
+                Text("16 Mbps").tag(16)
+                Text("24 Mbps").tag(24)
+            }
+
+            Picker("FPS máx.", selection: $options.maxFPS) {
+                Text("30 FPS").tag(30)
+                Text("60 FPS").tag(60)
+                Text("120 FPS").tag(120)
+            }
+
+            Picker("Anti-tirones", selection: $options.videoBufferMs) {
+                Text("Off (mínima latencia)").tag(0)
+                Text("50 ms").tag(50)
+                Text("100 ms").tag(100)
+                Text("200 ms").tag(200)
+            }
+            .help("Buffer de video: agrega un retraso fijo pero elimina los tirones causados por picos de Wi-Fi.")
+
+            Divider()
+
+            Toggle("Siempre visible", isOn: $options.alwaysOnTop)
+            Toggle("Reenviar audio del teléfono", isOn: $options.forwardAudio)
+            Toggle("Mantener pantalla activa", isOn: $options.stayAwake)
+            Toggle("Apagar pantalla física", isOn: $options.turnScreenOff)
+            Toggle("Mostrar toques", isOn: $options.showTouches)
+        }
+    }
+}
+
+private struct MirroringSettingsPopover: View {
+    @Bindable var manager: ScrcpyCompanionOverlayManager
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Ajustes de Mirroring")
+                    .font(.headline)
+                Spacer()
+                Label(manager.isWirelessTarget ? "Perfil Wi-Fi" : "Perfil USB",
+                      systemImage: manager.isWirelessTarget ? "wifi" : "cable.connector")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(.quaternary, in: Capsule())
+            }
+
+            MirroringOptionsForm(options: $manager.options)
+
+            Text("Wi-Fi y USB guardan ajustes por separado. Los cambios se aplican al reiniciar la sesión.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            HStack {
+                Button("Recomendados") {
+                    manager.options = .recommended(wireless: manager.isWirelessTarget)
+                }
+                .disabled(manager.options == .recommended(wireless: manager.isWirelessTarget))
+                Spacer()
+                Button("Aplicar y reiniciar") {
+                    manager.restartMirroring()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(16)
+        .frame(width: 300)
+    }
+}
+
 // MARK: - Docked Floating Toolbar SwiftUI View
 
 private struct ScrcpyDockedToolbarView: View {
-    @Bindable var workspace: ADBWorkspaceState
-    let device: ADBDevice
-    let isCollapsed: Bool
-    let onToggleCollapse: () -> Void
+    @Bindable var manager: ScrcpyCompanionOverlayManager
+    let workspace: ADBWorkspaceState
+    @State private var isShowingSettings = false
 
     var body: some View {
         VStack(spacing: 6) {
-            // Collapse / Expand Header
-            Button(action: onToggleCollapse) {
-                Image(systemName: isCollapsed ? "chevron.down.circle.fill" : "GAMECONTROLLER.FILL".lowercased())
-                    .font(.system(size: 14, weight: .bold))
+            Button {
+                manager.isCollapsed.toggle()
+            } label: {
+                Image(systemName: manager.isCollapsed ? "chevron.down.circle.fill" : "chevron.up.circle.fill")
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(isCollapsed ? "Expandir controles" : "Minimizar barra de control")
+            .help(manager.isCollapsed ? "Mostrar controles" : "Ocultar controles")
+            .accessibilityLabel(manager.isCollapsed ? "Mostrar controles" : "Ocultar controles")
 
-            if !isCollapsed {
+            dockButton("Ajustes", symbol: "gearshape.fill") {
+                isShowingSettings.toggle()
+            }
+            .popover(isPresented: $isShowingSettings, arrowEdge: .trailing) {
+                MirroringSettingsPopover(manager: manager)
+            }
+
+            if !manager.isCollapsed {
                 Divider()
 
-                // Primary Navigation (Back, Home, Recents)
-                dockButton("Atrás", symbol: "chevron.backward", prominent: true) {
-                    sendKey(.back)
-                }
-                dockButton("Home", symbol: "circle.circle.fill", prominent: true) {
-                    sendKey(.home)
-                }
-                dockButton("Apps", symbol: "square.on.square", prominent: true) {
-                    sendKey(.appSwitch)
-                }
+                dockButton("Atrás", symbol: "chevron.backward", prominent: true) { sendKey(.back) }
+                dockButton("Home", symbol: "circle.circle.fill", prominent: true) { sendKey(.home) }
+                dockButton("Apps", symbol: "square.on.square", prominent: true) { sendKey(.appSwitch) }
 
                 Divider()
 
-                // Hardware Buttons (Power, Volume, Notifications, Screenshot)
-                dockButton("Power", symbol: "power", tint: .red) {
-                    sendKey(.power)
-                }
-                dockButton("Vol +", symbol: "speaker.wave.3.fill") {
-                    sendKey(.volumeUp)
-                }
-                dockButton("Vol -", symbol: "speaker.wave.1.fill") {
-                    sendKey(.volumeDown)
-                }
-                dockButton("Mute", symbol: "speaker.slash.fill") {
-                    sendKey(.volumeMute)
-                }
+                dockButton("Power", symbol: "power", tint: .red) { sendKey(.power) }
+                dockButton("Vol +", symbol: "speaker.wave.3.fill") { sendKey(.volumeUp) }
+                dockButton("Vol -", symbol: "speaker.wave.1.fill") { sendKey(.volumeDown) }
+                dockButton("Mute", symbol: "speaker.slash.fill") { sendKey(.volumeMute) }
 
                 Divider()
 
                 dockButton("Notif", symbol: "bell.badge.fill") {
-                    Task {
-                        guard let adbPath = workspace.settings.resolvedADBPath else { return }
-                        try? await workspace.client.expandNotificationsPanel(adbPath: adbPath, deviceSerial: device.id)
+                    runADB { client, adbPath, serial in
+                        try await client.expandNotificationsPanel(adbPath: adbPath, deviceSerial: serial)
                     }
                 }
                 dockButton("Panel", symbol: "switch.2") {
-                    Task {
-                        guard let adbPath = workspace.settings.resolvedADBPath else { return }
-                        try? await workspace.client.expandQuickSettingsPanel(adbPath: adbPath, deviceSerial: device.id)
+                    runADB { client, adbPath, serial in
+                        try await client.expandQuickSettingsPanel(adbPath: adbPath, deviceSerial: serial)
                     }
                 }
-                dockButton("Foto", symbol: "camera.viewfinder") {
-                    sendKey(.sysRq)
+                dockButton("Foto", symbol: "camera.viewfinder") { sendKey(.sysRq) }
+
+                Divider()
+
+                dockButton("Detener", symbol: "stop.fill", tint: .red) {
+                    manager.stopMirroring()
                 }
             }
         }
@@ -283,12 +419,19 @@ private struct ScrcpyDockedToolbarView: View {
         }
         .buttonStyle(.plain)
         .help(label)
+        .accessibilityLabel(label)
     }
 
     private func sendKey(_ key: AndroidKeyEvent) {
-        guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        Task {
-            try? await workspace.client.sendKeyEvent(key, adbPath: adbPath, deviceSerial: device.id)
+        runADB { client, adbPath, serial in
+            try await client.sendKeyEvent(key, adbPath: adbPath, deviceSerial: serial)
         }
+    }
+
+    private func runADB(_ work: @escaping (ADBClient, String, String) async throws -> Void) {
+        guard let adbPath = workspace.settings.resolvedADBPath,
+              let device = ScrcpyCompanionOverlayManager.activeDevice(in: workspace) else { return }
+        let client = workspace.client
+        Task { try? await work(client, adbPath, device.id) }
     }
 }

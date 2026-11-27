@@ -52,6 +52,12 @@ extension ADBClient {
         if options.showTouches {
             args.append("--show-touches")
         }
+        if options.videoBufferMs > 0 {
+            args.append("--video-buffer=\(options.videoBufferMs)")
+        }
+        if !options.forwardAudio {
+            args.append("--no-audio")
+        }
 
         process.arguments = args
         process.standardOutput = FileHandle.nullDevice
