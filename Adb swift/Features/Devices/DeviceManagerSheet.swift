@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreImage.CIFilterBuiltins
 
 struct DeviceManagerSheet: View {
     @Bindable var workspace: ADBWorkspaceState
@@ -11,12 +12,16 @@ struct DeviceManagerSheet: View {
     @State private var operationFeedback: String?
     @State private var isErrorFeedback: Bool = false
     @State private var isRunningAction: Bool = false
+    @State private var qrImage: NSImage?
+    @State private var qrStatus: String?
+    @State private var qrTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
             Form {
                 connectedDevicesSection
                 wirelessConnectSection
+                qrPairSection
                 wirelessPairSection
                 avdManagerSection
 
@@ -32,6 +37,7 @@ struct DeviceManagerSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .onDisappear { qrTask?.cancel() }
             .navigationTitle("Device & AVD Manager")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -129,6 +135,31 @@ struct DeviceManagerSheet: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(connectAddress.trimmingCharacters(in: .whitespaces).isEmpty || isRunningAction)
+            }
+        }
+    }
+
+    private var qrPairSection: some View {
+        Section("Pair with QR Code (Android 11+)") {
+            HStack(alignment: .top, spacing: 16) {
+                if let qrImage {
+                    Image(nsImage: qrImage)
+                        .interpolation(.none)
+                        .resizable()
+                        .frame(width: 180, height: 180)
+                        .padding(8)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 8))
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("On your Android, go to Developer options → Wireless debugging → Pair device with QR code, and scan this code. The phone must be on the same network as this Mac.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button(qrImage == nil ? "Show QR Code" : "New QR Code") { startQRPairing() }
+                        .disabled(workspace.settings.resolvedADBPath == nil)
+                    if let qrStatus {
+                        Text(qrStatus).font(.callout)
+                    }
+                }
             }
         }
     }
@@ -242,6 +273,73 @@ struct DeviceManagerSheet: View {
             operationFeedback = error.localizedDescription
             isErrorFeedback = true
         }
+    }
+
+    /// Same flow as Android Studio: show `WIFI:T:ADB;S:<name>;P:<password>;;`, wait for the phone to
+    /// advertise `<name>` as `_adb-tls-pairing._tcp` over mDNS, then `adb pair` with the password.
+    private func startQRPairing() {
+        guard let adbPath = workspace.settings.resolvedADBPath else { return }
+        qrTask?.cancel()
+        let name = "adbswift-" + Self.randomToken(8)
+        let password = Self.randomToken(10)
+        qrImage = Self.qrCode("WIFI:T:ADB;S:\(name);P:\(password);;")
+        qrStatus = String(localized: "Waiting for the phone to scan the code…")
+
+        qrTask = Task {
+            // ponytail: polls adb's own mDNS browser once a second instead of running a Bonjour browser in-app.
+            let deadline = Date().addingTimeInterval(120)
+            while !Task.isCancelled, Date() < deadline {
+                let out = (try? await workspace.client.runADB(adbPath: adbPath, arguments: ["mdns", "services"])) ?? ""
+                if let hostPort = Self.pairingHostPort(in: out, serviceName: name) {
+                    qrStatus = String(localized: "Pairing with \(hostPort)…")
+                    do {
+                        let result = try await workspace.pairWireless(hostPort: hostPort, code: password)
+                        guard result.localizedCaseInsensitiveContains("success") else {
+                            qrStatus = String(localized: "Pairing failed: \(result)")
+                            return
+                        }
+                        qrImage = nil
+                        qrStatus = String(localized: "Paired. The phone will connect in a few seconds.")
+                        // adb auto-connects paired devices once they advertise _adb-tls-connect.
+                        try? await Task.sleep(for: .seconds(3))
+                        await workspace.refreshEnvironmentAndDevices()
+                    } catch {
+                        qrStatus = error.localizedDescription
+                    }
+                    return
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+            if !Task.isCancelled {
+                qrImage = nil
+                qrStatus = String(localized: "The QR code expired. Generate a new one.")
+            }
+        }
+    }
+
+    /// Finds `<serviceName>  _adb-tls-pairing._tcp  ip:port` in `adb mdns services` output.
+    static func pairingHostPort(in output: String, serviceName: String) -> String? {
+        for line in output.split(whereSeparator: \.isNewline) {
+            let parts = line.split(whereSeparator: \.isWhitespace).map(String.init)
+            if parts.count >= 3, parts[0] == serviceName, parts[1].hasPrefix("_adb-tls-pairing") {
+                return parts.last
+            }
+        }
+        return nil
+    }
+
+    private static func randomToken(_ length: Int) -> String {
+        String((0..<length).map { _ in "abcdefghijklmnopqrstuvwxyz0123456789".randomElement()! })
+    }
+
+    private static func qrCode(_ text: String) -> NSImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(text.utf8)
+        guard let output = filter.outputImage else { return nil }
+        let rep = NSCIImageRep(ciImage: output.transformed(by: CGAffineTransform(scaleX: 10, y: 10)))
+        let image = NSImage(size: rep.size)
+        image.addRepresentation(rep)
+        return image
     }
 
     private func enableTCPIP(for device: ADBDevice) async {

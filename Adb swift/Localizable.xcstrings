@@ -2700,6 +2700,16 @@
         }
       }
     },
+    "New QR Code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo código QR"
+          }
+        }
+      }
+    },
     "New name": {
       "localizations": {
         "es": {
@@ -2990,6 +3000,16 @@
         }
       }
     },
+    "On your Android, go to Developer options → Wireless debugging → Pair device with QR code, and scan this code. The phone must be on the same network as this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En tu Android, ve a Opciones de desarrollador → Depuración inalámbrica → Vincular dispositivo con código QR y escanea este código. El teléfono debe estar en la misma red que este Mac."
+          }
+        }
+      }
+    },
     "On your Android, go to Developer options → Wireless debugging → Pair device with pairing code.": {
       "localizations": {
         "es": {
@@ -3143,12 +3163,52 @@
         }
       }
     },
+    "Pair with QR Code (Android 11+)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejar con código QR (Android 11+)"
+          }
+        }
+      }
+    },
+    "Paired. The phone will connect in a few seconds.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejado. El teléfono se conectará en unos segundos."
+          }
+        }
+      }
+    },
     "Pairing IP:Port (e.g. 192.168.1.45:39123)": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "IP:Puerto de emparejamiento (ej. 192.168.1.45:39123)"
+          }
+        }
+      }
+    },
+    "Pairing failed: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al emparejar: %@"
+          }
+        }
+      }
+    },
+    "Pairing with %@…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejando con %@…"
           }
         }
       }
@@ -4161,6 +4221,16 @@
         }
       }
     },
+    "Show QR Code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar código QR"
+          }
+        }
+      }
+    },
     "Show Touches": {
       "localizations": {
         "es": {
@@ -4565,6 +4635,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se detectó el binario 'emulator' del SDK de Android. Puedes configurarlo en Ajustes."
+          }
+        }
+      }
+    },
+    "The QR code expired. Generate a new one.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código QR caducó. Genera uno nuevo."
           }
         }
       }
@@ -5073,6 +5153,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Subir Volumen"
+          }
+        }
+      }
+    },
+    "Waiting for the phone to scan the code…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando a que el teléfono escanee el código…"
           }
         }
       }
