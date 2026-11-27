@@ -2,8 +2,6 @@ import SwiftUI
 
 struct MainWorkspaceView: View {
     @Bindable var workspace: ADBWorkspaceState
-    @State private var isShowingDeviceManager = false
-    @State private var isShowingSettingsSheet = false
     @Bindable private var mirroring = ScrcpyCompanionOverlayManager.shared
 
     var body: some View {
@@ -12,6 +10,9 @@ struct MainWorkspaceView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 245, max: 300)
         } detail: {
             detailContent
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    workspaceStatusStrip
+                }
         }
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
@@ -23,32 +24,13 @@ struct MainWorkspaceView: View {
         .toolbar {
             toolbarContent
         }
-        .sheet(isPresented: $isShowingDeviceManager) {
+        .sheet(isPresented: $workspace.isShowingDeviceManager) {
             DeviceManagerSheet(workspace: workspace)
         }
-        .sheet(isPresented: $isShowingSettingsSheet) {
-            NavigationStack {
-                SettingsView(workspace: workspace)
-                    .navigationTitle("Adb Swift Settings")
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") {
-                                isShowingSettingsSheet = false
-                                Task {
-                                    await workspace.refreshEnvironmentAndDevices()
-                                }
-                            }
-                        }
-                    }
-            }
-        }
-        .alert(
-            "Mirroring",
-            isPresented: Binding(get: { mirroring.lastError != nil }, set: { if !$0 { mirroring.lastError = nil } })
-        ) {
+        .alert("Mirroring", item: $mirroring.lastError) { _ in
             Button("OK") {}
-        } message: {
-            Text(mirroring.lastError ?? "")
+        } message: { error in
+            Text(error)
         }
         .task {
             workspace.startMonitoring()
@@ -67,10 +49,6 @@ struct MainWorkspaceView: View {
 
     private var sidebarContent: some View {
         List(selection: $workspace.selectedPanel) {
-            Section {
-                activeDeviceSummaryCard
-            }
-
             ForEach(AppPanel.Category.allCases) { category in
                 Section(category.title) {
                     ForEach(AppPanel.panels(in: category)) { panel in
@@ -81,6 +59,9 @@ struct MainWorkspaceView: View {
             }
         }
         .listStyle(.sidebar)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            activeDeviceSummaryCard
+        }
     }
 
     private var activeDeviceSummaryCard: some View {
@@ -93,16 +74,13 @@ struct MainWorkspaceView: View {
                         .font(.headline)
                         .lineLimit(1)
                     Spacer()
-                    Text(device.connectionBadgeText)
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(.quaternary, in: Capsule())
+                    DeviceConnectionBadge(device: device)
                 }
                 Text(device.id)
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .textSelection(.enabled)
                 HStack(spacing: 5) {
                     Circle()
                         .fill(device.state.isReady ? Color.green : Color.orange)
@@ -115,7 +93,6 @@ struct MainWorkspaceView: View {
                     mirroringButton
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
-                        .frame(maxWidth: .infinity)
                         .padding(.top, 4)
                 }
             } else {
@@ -130,7 +107,11 @@ struct MainWorkspaceView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(.bar)
+        .overlay(alignment: .top) { Divider() }
+        .animation(.default, value: workspace.selectedDeviceID)
     }
 
     // MARK: - Toolbar
@@ -148,47 +129,75 @@ struct MainWorkspaceView: View {
                     mirroring.isClipboardSyncing ? "Stop Clipboard Sync" : "Sync Clipboard",
                     systemImage: mirroring.isClipboardSyncing ? "doc.on.clipboard.fill" : "doc.on.clipboard"
                 )
+                .labelStyle(.titleAndIcon)
             }
-            .foregroundStyle(mirroring.isClipboardSyncing ? Color.accentColor : Color.primary)
+            .tint(mirroring.isClipboardSyncing ? Color.accentColor : nil)
             .help("Automatically copies to your Mac whatever you copy on the phone, without opening mirroring. (Mac → phone: ⌘V inside mirroring.)")
             .disabled(!mirroring.isClipboardSyncing && ScrcpyCompanionOverlayManager.activeDevice(in: workspace) == nil)
+        }
+        .visibilityPriority(.high)
 
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+
+        ToolbarItemGroup(placement: .primaryAction) {
             devicePickerMenu
+            devicesActionsMenu
+        }
+        .visibilityPriority(.high)
 
-            Button {
-                isShowingDeviceManager = true
-            } label: {
-                Label("Devices / Wi-Fi", systemImage: "antenna.radiowaves.left.and.right")
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+
+        ToolbarItem(placement: .primaryAction) {
+            SettingsLink {
+                Label("Settings", systemImage: "gearshape")
             }
-            .help("Pair over Wi-Fi, connect by IP, or launch an AVD emulator")
+            .help("Configure ADB, Emulator, and Scrcpy paths (⌘,)")
+        }
+    }
 
+    /// Every device-level action with its full name, instead of a row of ambiguous icons.
+    private var devicesActionsMenu: some View {
+        Menu {
             Button {
-                Task {
-                    await workspace.refreshEnvironmentAndDevices()
+                workspace.isShowingDeviceManager = true
+            } label: {
+                Label("Pair or Connect over Wi-Fi…", systemImage: "wifi")
+            }
+
+            if let candidate = QuickActions.wifiCandidate(workspace) {
+                Button {
+                    QuickActions.connectOverWiFi(workspace: workspace)
+                } label: {
+                    Label("Switch \(candidate.displayName) from USB to Wi-Fi", systemImage: "cable.connector.slash")
                 }
-            } label: {
-                Label("Refresh", systemImage: "arrow.clockwise")
             }
-            .help("Refresh the list of connected devices")
+
+            Button {
+                workspace.isShowingDeviceManager = true
+            } label: {
+                Label("Start an Android Emulator…", systemImage: "desktopcomputer.and.iphone")
+            }
+
+            Divider()
+
+            Button {
+                Task { await workspace.refreshEnvironmentAndDevices() }
+            } label: {
+                Label("Refresh Device List", systemImage: "arrow.clockwise")
+            }
             .disabled(workspace.isRefreshing)
 
             Button {
-                Task {
-                    await workspace.restartADBServer()
-                }
+                Task { await workspace.restartADBServer() }
             } label: {
-                Label("Restart ADB", systemImage: "bolt.horizontal.circle")
+                Label("Restart ADB Server", systemImage: "bolt.horizontal.circle")
             }
-            .help("Restart the ADB server (adb kill-server && adb start-server)")
             .disabled(!workspace.isADBConfigured || workspace.isRefreshing)
-
-            Button {
-                isShowingSettingsSheet = true
-            } label: {
-                Label("Settings", systemImage: "gearshape")
-            }
-            .help("Configure ADB, Emulator, and Scrcpy paths")
+        } label: {
+            Label("Devices", systemImage: "antenna.radiowaves.left.and.right")
+                .labelStyle(.titleAndIcon)
         }
+        .help("Pair, connect, start emulators, refresh or restart ADB")
     }
 
     private var mirroringButton: some View {
@@ -199,6 +208,7 @@ struct MainWorkspaceView: View {
                 mirroring.isMirroring ? "Stop Mirroring" : "Mirroring",
                 systemImage: mirroring.isMirroring ? "stop.circle.fill" : "iphone.gen3.radiowaves.left.and.right"
             )
+            .labelStyle(.titleAndIcon)
             .frame(maxWidth: .infinity)
         }
         .help("View and control the phone screen (⇧⌘M)")
@@ -210,6 +220,7 @@ struct MainWorkspaceView: View {
                 Text("No Devices").tag(Optional<String>.none)
             } else {
                 ForEach(workspace.devices) { device in
+                    // A Label here collapses to its icon in the toolbar; plain text keeps the name visible.
                     Text("\(device.displayName) (\(device.connectionBadgeText))")
                         .tag(Optional(device.id))
                 }
@@ -217,6 +228,26 @@ struct MainWorkspaceView: View {
         }
         .pickerStyle(.menu)
         .frame(minWidth: 190)
+        .help("Active device")
+    }
+
+    // MARK: - Status strip
+
+    @ViewBuilder
+    private var workspaceStatusStrip: some View {
+        if let error = workspace.lastErrorMessage {
+            InlineBanner(kind: .error, text: error, actionTitle: "Retry", action: {
+                Task { await workspace.refreshEnvironmentAndDevices() }
+            }, onDismiss: {
+                workspace.lastErrorMessage = nil
+            })
+            .overlay(alignment: .top) { Divider() }
+        } else if let status = workspace.statusBannerMessage {
+            InlineBanner(kind: workspace.isRefreshing ? .progress : .info, text: status, onDismiss: {
+                workspace.statusBannerMessage = nil
+            })
+            .overlay(alignment: .top) { Divider() }
+        }
     }
 
     // MARK: - Detail Content
@@ -232,6 +263,7 @@ struct MainWorkspaceView: View {
                 deviceNotReadyView(device: device)
             } else {
                 activePanelView(for: workspace.selectedPanel, device: device)
+                    .animation(.default, value: workspace.lastErrorMessage == nil)
             }
         } else {
             noDevicesConnectedView
@@ -242,17 +274,15 @@ struct MainWorkspaceView: View {
         ContentUnavailableView {
             Label("ADB Binary Not Found", systemImage: "wrench.and.screwdriver")
         } description: {
-            Text("Install Android SDK Platform-Tools (`brew install android-platform-tools` or via Android Studio) or select the `adb` path in Settings.")
+            Text("Install Android SDK Platform-Tools (`brew install --cask android-platform-tools` or via Android Studio) or select the `adb` path in Settings.")
         } actions: {
-            Button("Set ADB Path…") {
-                isShowingSettingsSheet = true
+            SettingsLink {
+                Text("Set ADB Path…")
             }
             .buttonStyle(.borderedProminent)
 
             Button("Retry Detection") {
-                Task {
-                    await workspace.refreshEnvironmentAndDevices()
-                }
+                Task { await workspace.refreshEnvironmentAndDevices() }
             }
         }
         .padding()
@@ -266,14 +296,12 @@ struct MainWorkspaceView: View {
         } actions: {
             HStack(spacing: 12) {
                 Button("Connect via Wi-Fi or Open AVD…") {
-                    isShowingDeviceManager = true
+                    workspace.isShowingDeviceManager = true
                 }
                 .buttonStyle(.borderedProminent)
 
                 Button("Refresh") {
-                    Task {
-                        await workspace.refreshEnvironmentAndDevices()
-                    }
+                    Task { await workspace.refreshEnvironmentAndDevices() }
                 }
             }
         }
@@ -292,16 +320,12 @@ struct MainWorkspaceView: View {
         } actions: {
             HStack(spacing: 12) {
                 Button("Check Again") {
-                    Task {
-                        await workspace.refreshEnvironmentAndDevices()
-                    }
+                    Task { await workspace.refreshEnvironmentAndDevices() }
                 }
                 .buttonStyle(.borderedProminent)
 
                 Button("Restart ADB Server") {
-                    Task {
-                        await workspace.restartADBServer()
-                    }
+                    Task { await workspace.restartADBServer() }
                 }
             }
         }
@@ -336,5 +360,19 @@ struct MainWorkspaceView: View {
         case .bugreport:
             BugreportPanelView(workspace: workspace, device: device)
         }
+    }
+}
+
+/// Small capsule showing USB / Wi-Fi / AVD.
+struct DeviceConnectionBadge: View {
+    let device: ADBDevice
+
+    var body: some View {
+        Text(device.connectionBadgeText)
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.quaternary, in: Capsule())
+            .accessibilityLabel(device.connectionBadgeText)
     }
 }

@@ -24,27 +24,10 @@ struct WebviewPanelView: View {
             Divider()
 
             if let statusMessage {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    Text(statusMessage).font(.caption)
-                    Spacer()
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(.green.opacity(0.1))
-                Divider()
+                InlineBanner(kind: .success, text: statusMessage, onDismiss: { self.statusMessage = nil })
             }
-
             if let errorMessage {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                    Text(errorMessage).font(.caption)
-                    Spacer()
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(.red.opacity(0.1))
-                Divider()
+                InlineBanner(kind: .error, text: errorMessage, onDismiss: { self.errorMessage = nil })
             }
 
             if isLoading {
@@ -77,6 +60,7 @@ struct WebviewPanelView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("@\(item.socketName)")
                                 .font(.body.monospaced().bold())
+                                .textSelection(.enabled)
                             if let pid = item.pidHint {
                                 Text("Associated PID: \(pid)")
                                     .font(.caption)
@@ -95,6 +79,15 @@ struct WebviewPanelView: View {
                                 Label("Open JSON (127.0.0.1:\(port))", systemImage: "safari")
                             }
                             .buttonStyle(.borderedProminent)
+
+                            Button {
+                                Pasteboard.copy("http://127.0.0.1:\(port)/json")
+                                statusMessage = String(localized: "DevTools URL copied to the clipboard.")
+                            } label: {
+                                Label("Copy URL", systemImage: "doc.on.doc")
+                                    .labelStyle(.iconOnly)
+                            }
+                            .help("Copy the DevTools JSON URL")
                         } else {
                             Button {
                                 Task { await forwardSocket(item) }
@@ -108,6 +101,8 @@ struct WebviewPanelView: View {
                 }
             }
         }
+        .animation(.default, value: statusMessage == nil)
+        .animation(.default, value: errorMessage == nil)
         .task(id: device.id) {
             await scanWebViewSockets()
         }
@@ -121,17 +116,16 @@ struct WebviewPanelView: View {
                 Label("Scan DevTools Sockets", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.borderedProminent)
+            .keyboardShortcut("r", modifiers: [.command, .option])
             .disabled(isLoading)
 
             Button {
-                if let url = URL(string: "chrome://inspect/#devices") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(url.absoluteString, forType: .string)
-                    statusMessage = String(localized: "URL 'chrome://inspect/#devices' copied to the clipboard.")
-                }
+                Pasteboard.copy("chrome://inspect/#devices")
+                statusMessage = String(localized: "URL 'chrome://inspect/#devices' copied to the clipboard.")
             } label: {
                 Label("Copy chrome://inspect", systemImage: "doc.on.doc")
             }
+            .help("Paste it in Chrome's address bar to inspect the WebViews over adb")
 
             Spacer()
 
@@ -139,9 +133,7 @@ struct WebviewPanelView: View {
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .panelBar()
     }
 
     private func scanWebViewSockets() async {
@@ -166,15 +158,19 @@ struct WebviewPanelView: View {
                 found.insert(socketName)
 
                 let pidHint = socketName.components(separatedBy: "_").last
+                // Keep the forwarded port of sockets we already mapped in this session.
+                let existingPort = sockets.first(where: { $0.socketName == socketName })?.forwardedLocalPort
                 list.append(
                     WebViewDebugSocket(
                         socketName: socketName,
                         pidHint: pidHint?.allSatisfy(\.isNumber) == true ? pidHint : nil,
-                        forwardedLocalPort: nil
+                        forwardedLocalPort: existingPort
                     )
                 )
             }
             sockets = list
+        } catch is CancellationError {
+            // Superseded by a newer load; not an error.
         } catch {
             errorMessage = error.localizedDescription
         }

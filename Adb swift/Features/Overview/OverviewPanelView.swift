@@ -26,38 +26,15 @@ struct OverviewPanelView: View {
                 quickActionsHeader
 
                 if let bannerMessage {
-                    HStack(spacing: 8) {
-                        Image(systemName: "info.circle.fill")
-                            .foregroundStyle(.blue)
-                        Text(bannerMessage)
-                            .font(.callout)
-                        Spacer()
-                        Button {
-                            self.bannerMessage = nil
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(10)
-                    .background(.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                    InlineBanner(kind: .info, text: bannerMessage, onDismiss: { self.bannerMessage = nil })
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
 
                 if let errorMessage {
-                    HStack(spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.red)
-                        Text(errorMessage)
-                            .font(.callout)
-                        Spacer()
-                        Button("Retry") {
-                            Task { await loadOverview() }
-                        }
-                        .controlSize(.small)
-                    }
-                    .padding(10)
-                    .background(.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                    InlineBanner(kind: .error, text: errorMessage, actionTitle: "Retry", action: {
+                        Task { await loadOverview() }
+                    }, onDismiss: { self.errorMessage = nil })
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
 
                 if let info = overview {
@@ -75,6 +52,7 @@ struct OverviewPanelView: View {
                 }
             }
             .padding(24)
+            .animation(.default, value: overview == nil)
         }
         .sheet(isPresented: $isShowingPortMapping) {
             PortMappingSheet(workspace: workspace, device: device) { updatedRules in
@@ -97,6 +75,7 @@ struct OverviewPanelView: View {
                 HStack(spacing: 8) {
                     Text(overview?.marketName ?? device.displayName)
                         .font(.title2.bold())
+                        .textSelection(.enabled)
 
                     if let info = overview {
                         Text(info.isRootSession ? "ROOT" : "SHELL")
@@ -108,7 +87,9 @@ struct OverviewPanelView: View {
                                 (info.isRootSession ? Color.orange : Color.secondary).opacity(0.15),
                                 in: Capsule()
                             )
+                            .help(info.isRootSession ? "adbd is running as root" : "adbd is running as the shell user")
                     }
+                    DeviceConnectionBadge(device: device)
                 }
                 Text("Click any card to copy its value to the clipboard.")
                     .font(.caption)
@@ -126,18 +107,10 @@ struct OverviewPanelView: View {
             Button {
                 isShowingPortMapping = true
             } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "arrow.left.arrow.right")
-                    Text("Ports")
-                    if portRulesCount > 0 {
-                        Text("\(portRulesCount)")
-                            .font(.caption2.weight(.bold))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(.tint.opacity(0.2), in: Capsule())
-                    }
-                }
+                Label("Ports", systemImage: "arrow.left.arrow.right")
+                    .badge(portRulesCount)
             }
+            .help("Manage adb forward / reverse rules")
 
             Button {
                 Task { await toggleRootMode() }
@@ -147,6 +120,7 @@ struct OverviewPanelView: View {
                     systemImage: (overview?.isRootSession == true) ? "lock.open.fill" : "lock.fill"
                 )
             }
+            .help("adb root / adb unroot (needs a userdebug build or a rooted device)")
             .disabled(isTogglingRoot || isLoading)
 
             Button {
@@ -164,7 +138,8 @@ struct OverviewPanelView: View {
             Button {
                 Task { await loadOverview() }
             } label: {
-                Image(systemName: "arrow.clockwise")
+                Label("Refresh device information", systemImage: "arrow.clockwise")
+                    .labelStyle(.iconOnly)
             }
             .help("Refresh device information")
             .disabled(isLoading)
@@ -179,20 +154,20 @@ struct OverviewPanelView: View {
                 title: String(localized: "Storage (/data)"),
                 symbol: "internaldrive.fill",
                 tint: .blue,
-                usedText: formatBytes(info.storageUsedBytes),
-                totalText: formatBytes(info.storageTotalBytes),
+                usedText: Formatters.bytes(info.storageUsedBytes),
+                totalText: Formatters.bytes(info.storageTotalBytes),
                 fraction: info.storageUsageFraction,
-                copyValue: "\(formatBytes(info.storageUsedBytes)) / \(formatBytes(info.storageTotalBytes))"
+                copyValue: "\(Formatters.bytes(info.storageUsedBytes)) / \(Formatters.bytes(info.storageTotalBytes))"
             )
 
             usageGaugeCard(
                 title: String(localized: "RAM"),
                 symbol: "memorychip.fill",
                 tint: .purple,
-                usedText: formatBytes(info.memoryUsedBytes),
-                totalText: formatBytes(info.memoryTotalBytes),
+                usedText: Formatters.bytes(info.memoryUsedBytes, style: .memory),
+                totalText: Formatters.bytes(info.memoryTotalBytes, style: .memory),
                 fraction: info.memoryUsageFraction,
-                copyValue: "\(formatBytes(info.memoryUsedBytes)) / \(formatBytes(info.memoryTotalBytes))"
+                copyValue: "\(Formatters.bytes(info.memoryUsedBytes, style: .memory)) / \(Formatters.bytes(info.memoryTotalBytes, style: .memory))"
             )
 
             batteryCard(info: info)
@@ -218,19 +193,21 @@ struct OverviewPanelView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                     Spacer()
-                    if copiedFieldTitle == title {
-                        Text("Copied")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.green)
-                    } else {
+                    copiedOrValue(title: title) {
                         Text("\(percentage)%")
                             .font(.caption.monospacedDigit().weight(.semibold))
-                            .foregroundStyle(tint)
+                            .foregroundStyle(fraction > 0.9 ? .red : tint)
                     }
                 }
 
-                ProgressView(value: fraction)
-                    .tint(tint)
+                Gauge(value: fraction) {
+                    Text(title)
+                } currentValueLabel: {
+                    Text("\(percentage)%")
+                }
+                .gaugeStyle(.accessoryLinearCapacity)
+                .tint(fraction > 0.9 ? .red : tint)
+                .labelsHidden()
 
                 HStack {
                     Text("Used: \(usedText)")
@@ -244,9 +221,11 @@ struct OverviewPanelView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+            .panelCard()
         }
         .buttonStyle(.plain)
+        .help("Click to copy")
+        .accessibilityLabel("\(title): \(usedText) of \(totalText)")
     }
 
     private func batteryCard(info: DeviceOverviewInfo) -> some View {
@@ -255,29 +234,32 @@ struct OverviewPanelView: View {
         let tempString = info.batteryTemperatureCelsius.map { String(format: "%.1f °C", $0) } ?? "-"
         let copyVal = "\(level)% (\(info.batteryStatus), \(tempString))"
         let batteryTitle = String(localized: "Battery")
+        let tint: Color = level < 20 ? .red : .green
 
         return Button {
             copyToPasteboard(title: batteryTitle, value: copyVal)
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Battery", systemImage: "battery.100percent")
+                    Label("Battery", systemImage: batterySymbol(level: level, status: info.batteryStatus))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                     Spacer()
-                    if copiedFieldTitle == batteryTitle {
-                        Text("Copied")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.green)
-                    } else {
+                    copiedOrValue(title: batteryTitle) {
                         Text(info.batteryLevel != nil ? "\(level)%" : "-")
                             .font(.caption.monospacedDigit().weight(.semibold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(tint)
                     }
                 }
 
-                ProgressView(value: fraction)
-                    .tint(level < 20 ? .red : .green)
+                Gauge(value: fraction) {
+                    Text("Battery")
+                } currentValueLabel: {
+                    Text("\(level)%")
+                }
+                .gaugeStyle(.accessoryLinearCapacity)
+                .tint(tint)
+                .labelsHidden()
 
                 HStack {
                     Text(info.batteryStatus)
@@ -291,9 +273,34 @@ struct OverviewPanelView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+            .panelCard()
         }
         .buttonStyle(.plain)
+        .help("Click to copy")
+        .accessibilityLabel("\(batteryTitle): \(level)%, \(info.batteryStatus)")
+    }
+
+    private func batterySymbol(level: Int, status: String) -> String {
+        if status == String(localized: "Charging") { return "battery.100percent.bolt" }
+        switch level {
+        case ..<10: return "battery.0percent"
+        case ..<35: return "battery.25percent"
+        case ..<60: return "battery.50percent"
+        case ..<85: return "battery.75percent"
+        default: return "battery.100percent"
+        }
+    }
+
+    @ViewBuilder
+    private func copiedOrValue<Value: View>(title: String, @ViewBuilder value: () -> Value) -> some View {
+        if copiedFieldTitle == title {
+            Label("Copied", systemImage: "checkmark")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.green)
+                .transition(.scale.combined(with: .opacity))
+        } else {
+            value()
+        }
     }
 
     // MARK: - Specifications Cards Grid
@@ -311,6 +318,7 @@ struct OverviewPanelView: View {
                 specCard(title: String(localized: "Serial Number"), value: info.serialNumber, symbol: "barcode")
                 specCard(title: String(localized: "Android Version"), value: "Android \(info.androidVersion) (API \(info.sdkVersion))", symbol: "gear.badge")
                 specCard(title: String(localized: "Security Patch"), value: info.securityPatch, symbol: "checkmark.shield")
+                specCard(title: String(localized: "Build"), value: info.buildDisplayID, symbol: "hammer")
                 specCard(title: String(localized: "Processor / SoC"), value: info.processorSoC, symbol: "memorychip")
                 specCard(title: String(localized: "CPU Architecture"), value: String(localized: "\(info.cpuABI) • \(info.cpuCoresCount) cores"), symbol: "square.grid.3x3.topleft.filled")
                 specCard(title: String(localized: "Screen Resolution"), value: info.screenResolution, symbol: "rectangle.arrowtriangle.2.outward")
@@ -331,11 +339,7 @@ struct OverviewPanelView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     Spacer()
-                    if copiedFieldTitle == title {
-                        Text("Copied")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.green)
-                    } else {
+                    copiedOrValue(title: title) {
                         Image(systemName: "doc.on.doc")
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
@@ -350,9 +354,12 @@ struct OverviewPanelView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
-            .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+            .panelCard(cornerRadius: 10)
         }
         .buttonStyle(.plain)
+        .help("Click to copy")
+        .accessibilityLabel("\(title): \(value)")
+        .accessibilityHint("Copies the value to the clipboard")
     }
 
     // MARK: - Actions
@@ -370,6 +377,8 @@ struct OverviewPanelView: View {
             let (fetchedOverview, rules) = try await (overviewTask, rulesTask)
             self.overview = fetchedOverview
             self.portRulesCount = rules?.count ?? 0
+        } catch is CancellationError {
+            // Superseded by a newer load; not an error.
         } catch {
             self.errorMessage = error.localizedDescription
         }
@@ -398,22 +407,13 @@ struct OverviewPanelView: View {
     }
 
     private func copyToPasteboard(title: String, value: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(value, forType: .string)
-        copiedFieldTitle = title
+        Pasteboard.copy(value)
+        withAnimation(.snappy) { copiedFieldTitle = title }
         Task {
             try? await Task.sleep(for: .seconds(1.5))
             if copiedFieldTitle == title {
-                copiedFieldTitle = nil
+                withAnimation(.snappy) { copiedFieldTitle = nil }
             }
         }
-    }
-
-    private func formatBytes(_ bytes: Int64) -> String {
-        guard bytes > 0 else { return "0 GB" }
-        let formatter = ByteCountFormatter()
-        formatter.allowedUnits = [.useGB, .useMB]
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: bytes)
     }
 }

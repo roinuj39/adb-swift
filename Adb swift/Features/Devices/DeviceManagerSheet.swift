@@ -82,15 +82,12 @@ struct DeviceManagerSheet: View {
                             HStack(spacing: 6) {
                                 Text(device.displayName)
                                     .font(.headline)
-                                Text(device.connectionBadgeText)
-                                    .font(.caption2.weight(.semibold))
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(.quaternary, in: Capsule())
+                                DeviceConnectionBadge(device: device)
                             }
                             Text("\(device.id) • \(device.state.displayTitle)")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
                         }
 
                         Spacer()
@@ -149,6 +146,7 @@ struct DeviceManagerSheet: View {
                         .frame(width: 180, height: 180)
                         .padding(8)
                         .background(.white, in: RoundedRectangle(cornerRadius: 8))
+                        .accessibilityLabel("Wireless debugging pairing QR code")
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("On your Android, go to Developer options → Wireless debugging → Pair device with QR code, and scan this code. The phone must be on the same network as this Mac.")

@@ -12,7 +12,7 @@ struct PerformancePanelView: View {
 
     private let maxSamples = 60
 
-    var latestSample: PerformanceDataPoint? {
+    private var latestSample: PerformanceDataPoint? {
         samples.last
     }
 
@@ -21,27 +21,57 @@ struct PerformancePanelView: View {
             topControlBar
             Divider()
 
+            if let errorMessage {
+                InlineBanner(kind: .error, text: errorMessage, onDismiss: { self.errorMessage = nil })
+            }
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    if let errorMessage {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.red)
-                            Text(errorMessage)
-                                .font(.caption)
-                            Spacer()
-                        }
-                        .padding(10)
-                        .background(.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
-                    }
-
                     summaryCardsRow
-                    cpuChartSection
-                    memoryChartSection
+
+                    usageChart(
+                        title: "Overall CPU Load (%)",
+                        points: samples,
+                        symbol: "waveform.path.ecg",
+                        tint: .blue,
+                        latestText: latestSample.map { Formatters.percent($0.cpuPercent) },
+                        value: \.cpuPercent,
+                        domain: 0...100,
+                        axisValues: [0, 25, 50, 75, 100],
+                        axisLabel: { "\($0)%" }
+                    )
+
+                    usageChart(
+                        title: "RAM Usage (%)",
+                        points: samples,
+                        symbol: "memorychip.fill",
+                        tint: .purple,
+                        latestText: latestSample.map { Formatters.percent($0.memoryPercent) },
+                        value: \.memoryPercent,
+                        domain: 0...100,
+                        axisValues: [0, 25, 50, 75, 100],
+                        axisLabel: { "\($0)%" }
+                    )
+
+                    if samples.contains(where: { $0.batteryTempCelsius != nil }) {
+                        usageChart(
+                            title: "Battery Temperature (°C)",
+                            // Seconds without a reading are left out rather than drawn as 0 °C.
+                            points: samples.filter { $0.batteryTempCelsius != nil },
+                            symbol: "thermometer.medium",
+                            tint: .orange,
+                            latestText: latestSample?.batteryTempCelsius.map { String(format: "%.1f °C", $0) },
+                            value: \.batteryTempCelsiusOrZero,
+                            domain: 0...60,
+                            axisValues: [0, 20, 40, 60],
+                            axisLabel: { "\($0)°" }
+                        )
+                    }
                 }
                 .padding(24)
             }
         }
+        .animation(.default, value: errorMessage == nil)
         .task(id: "\(device.id):\(isMonitoring)") {
             guard isMonitoring else { return }
             while !Task.isCancelled && isMonitoring {
@@ -70,6 +100,7 @@ struct PerformancePanelView: View {
             } label: {
                 Label("Reset Charts", systemImage: "trash")
             }
+            .keyboardShortcut("k", modifiers: .command)
 
             Spacer()
 
@@ -78,15 +109,14 @@ struct PerformancePanelView: View {
                     Circle()
                         .fill(.green)
                         .frame(width: 8, height: 8)
-                    Text("Live sampling (1 Hz)")
+                    Text("Live sampling (1 Hz) · last \(maxSamples) s")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(.bar)
+        .panelBar()
     }
 
     // MARK: - Summary Cards
@@ -95,7 +125,7 @@ struct PerformancePanelView: View {
         HStack(spacing: 14) {
             metricCard(
                 title: "CPU Usage",
-                value: latestSample.map { String(format: "%.1f%%", $0.cpuPercent) } ?? "--",
+                value: latestSample.map { Formatters.percent($0.cpuPercent) } ?? "--",
                 subtitle: String(localized: "Load avg: \(latestSample?.loadAverage ?? "-")"),
                 symbol: "cpu",
                 tint: .blue
@@ -103,9 +133,9 @@ struct PerformancePanelView: View {
 
             metricCard(
                 title: "Active RAM",
-                value: latestSample.map { String(format: "%.1f%%", $0.memoryPercent) } ?? "--",
+                value: latestSample.map { Formatters.percent($0.memoryPercent) } ?? "--",
                 subtitle: latestSample.map {
-                    "\(ByteCountFormatter.string(fromByteCount: $0.memoryUsedBytes, countStyle: .memory)) / \(ByteCountFormatter.string(fromByteCount: $0.memoryTotalBytes, countStyle: .memory))"
+                    "\(Formatters.bytes($0.memoryUsedBytes, style: .memory)) / \(Formatters.bytes($0.memoryTotalBytes, style: .memory))"
                 } ?? "--",
                 symbol: "memorychip",
                 tint: .purple
@@ -136,6 +166,8 @@ struct PerformancePanelView: View {
             Text(value)
                 .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(tint)
+                .contentTransition(.numericText())
+                .animation(.default, value: value)
 
             Text(subtitle)
                 .font(.caption2)
@@ -144,113 +176,75 @@ struct PerformancePanelView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+        .panelCard()
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Swift Charts Sections
+    // MARK: - Charts
 
-    private var cpuChartSection: some View {
+    private func usageChart(
+        title: LocalizedStringKey,
+        points: [PerformanceDataPoint],
+        symbol: String,
+        tint: Color,
+        latestText: String?,
+        value: KeyPath<PerformanceDataPoint, Double>,
+        domain: ClosedRange<Double>,
+        axisValues: [Int],
+        axisLabel: @escaping (Int) -> String
+    ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Overall CPU Load (%)", systemImage: "waveform.path.ecg")
+                Label(title, systemImage: symbol)
                     .font(.headline)
                 Spacer()
-                if let latest = latestSample {
-                    Text(String(format: "%.1f%%", latest.cpuPercent))
+                if let latestText {
+                    Text(latestText)
                         .font(.subheadline.monospacedDigit().bold())
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(tint)
+                        .contentTransition(.numericText())
                 }
             }
 
-            Chart(samples) { point in
+            Chart(points) { point in
                 AreaMark(
                     x: .value("Time", point.timestamp),
-                    y: .value("CPU %", point.cpuPercent)
+                    y: .value("Value", point[keyPath: value])
                 )
                 .foregroundStyle(
-                    LinearGradient(
-                        colors: [.blue.opacity(0.35), .blue.opacity(0.02)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                    LinearGradient(colors: [tint.opacity(0.35), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom)
                 )
                 .interpolationMethod(.catmullRom)
 
                 LineMark(
                     x: .value("Time", point.timestamp),
-                    y: .value("CPU %", point.cpuPercent)
+                    y: .value("Value", point[keyPath: value])
                 )
-                .foregroundStyle(.blue)
+                .foregroundStyle(tint)
                 .lineStyle(StrokeStyle(lineWidth: 2))
                 .interpolationMethod(.catmullRom)
             }
-            .chartYScale(domain: 0...100)
+            .chartYScale(domain: domain)
             .chartYAxis {
-                AxisMarks(position: .leading, values: [0, 25, 50, 75, 100]) { val in
+                AxisMarks(position: .leading, values: axisValues) { axisValue in
                     AxisGridLine()
                     AxisValueLabel {
-                        if let v = val.as(Int.self) {
-                            Text("\(v)%")
+                        if let intValue = axisValue.as(Int.self) {
+                            Text(axisLabel(intValue))
                         }
                     }
+                }
+            }
+            .chartXAxis {
+                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine()
+                    AxisValueLabel(format: .dateTime.hour().minute().second())
                 }
             }
             .frame(height: 190)
         }
         .padding(16)
-        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
-    }
-
-    private var memoryChartSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("RAM Usage (%)", systemImage: "memorychip.fill")
-                    .font(.headline)
-                Spacer()
-                if let latest = latestSample {
-                    Text(String(format: "%.1f%%", latest.memoryPercent))
-                        .font(.subheadline.monospacedDigit().bold())
-                        .foregroundStyle(.purple)
-                }
-            }
-
-            Chart(samples) { point in
-                AreaMark(
-                    x: .value("Time", point.timestamp),
-                    y: .value("RAM %", point.memoryPercent)
-                )
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [.purple.opacity(0.35), .purple.opacity(0.02)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .interpolationMethod(.catmullRom)
-
-                LineMark(
-                    x: .value("Time", point.timestamp),
-                    y: .value("RAM %", point.memoryPercent)
-                )
-                .foregroundStyle(.purple)
-                .lineStyle(StrokeStyle(lineWidth: 2))
-                .interpolationMethod(.catmullRom)
-            }
-            .chartYScale(domain: 0...100)
-            .chartYAxis {
-                AxisMarks(position: .leading, values: [0, 25, 50, 75, 100]) { val in
-                    AxisGridLine()
-                    AxisValueLabel {
-                        if let v = val.as(Int.self) {
-                            Text("\(v)%")
-                        }
-                    }
-                }
-            }
-            .frame(height: 190)
-        }
-        .padding(16)
-        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
+        .panelCard()
     }
 
     // MARK: - Sampling
@@ -286,8 +280,14 @@ struct PerformancePanelView: View {
                 samples.removeFirst(samples.count - maxSamples)
             }
             errorMessage = nil
+        } catch is CancellationError {
+            // Superseded by a newer load; not an error.
         } catch {
             errorMessage = error.localizedDescription
         }
     }
+}
+
+private extension PerformanceDataPoint {
+    var batteryTempCelsiusOrZero: Double { batteryTempCelsius ?? 0 }
 }

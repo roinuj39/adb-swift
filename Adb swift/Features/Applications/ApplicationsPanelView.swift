@@ -19,8 +19,27 @@ struct ApplicationsPanelView: View {
 
         var title: String {
             switch self {
-            case .user: return String(localized: "User")
-            case .all: return String(localized: "All (System)")
+            case .user: String(localized: "User")
+            case .all: String(localized: "All (System)")
+            }
+        }
+    }
+
+    /// Destructive actions wait for confirmation; the dialog is driven by this value.
+    private enum PendingAction: Identifiable {
+        case uninstall(ADBAppPackage)
+        case clearData(ADBAppPackage)
+
+        var id: String {
+            switch self {
+            case .uninstall(let package): "uninstall:\(package.id)"
+            case .clearData(let package): "clear:\(package.id)"
+            }
+        }
+
+        var package: ADBAppPackage {
+            switch self {
+            case .uninstall(let package), .clearData(let package): package
             }
         }
     }
@@ -37,12 +56,13 @@ struct ApplicationsPanelView: View {
     @State private var actionBanner: String?
     @State private var errorMessage: String?
     @State private var isTargetedForAPKDrop: Bool = false
+    @State private var pendingAction: PendingAction?
 
-    var selectedPackage: ADBAppPackage? {
+    private var selectedPackage: ADBAppPackage? {
         packages.first(where: { $0.id == selectedPackageID })
     }
 
-    var filteredPackages: [ADBAppPackage] {
+    private var filteredPackages: [ADBAppPackage] {
         if searchText.isEmpty {
             return packages
         }
@@ -58,12 +78,10 @@ struct ApplicationsPanelView: View {
             Divider()
 
             if let actionBanner {
-                bannerView(text: actionBanner, isError: false)
-                Divider()
+                InlineBanner(kind: isPerformingAction ? .progress : .success, text: actionBanner, onDismiss: { self.actionBanner = nil })
             }
             if let errorMessage {
-                bannerView(text: errorMessage, isError: true)
-                Divider()
+                InlineBanner(kind: .error, text: errorMessage, onDismiss: { self.errorMessage = nil })
             }
 
             HSplitView {
@@ -76,6 +94,8 @@ struct ApplicationsPanelView: View {
                 }
             }
         }
+        .animation(.default, value: actionBanner == nil)
+        .animation(.default, value: errorMessage == nil)
         .task(id: "\(device.id):\(filterScope.rawValue)") {
             await loadPackages()
         }
@@ -84,11 +104,44 @@ struct ApplicationsPanelView: View {
                 selectedDetails = nil
                 return
             }
+            selectedDetails = nil
             Task { await loadPackageDetails(pkg: pkg) }
         }
-        .onDrop(of: [.fileURL], isTargeted: $isTargetedForAPKDrop) { providers in
-            handleDropAPKs(providers)
+        .dropDestination(for: URL.self) { urls, _ in
+            let apks = urls.filter(QuickActions.isAPK)
+            guard !apks.isEmpty else { return false }
+            Task {
+                for apk in apks { await installAPK(url: apk) }
+            }
             return true
+        } isTargeted: { isTargetedForAPKDrop = $0 }
+        .confirmationDialog(confirmationTitle, item: $pendingAction, titleVisibility: .visible) { action in
+            switch action {
+            case .uninstall(let package):
+                Button("Uninstall \(package.displayName)", role: .destructive) {
+                    Task { await uninstall(package) }
+                }
+            case .clearData(let package):
+                Button("Clear Data of \(package.displayName)", role: .destructive) {
+                    Task { await clearData(package) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { action in
+            switch action {
+            case .uninstall(let package):
+                Text("\(package.packageName) and all of its data will be removed from \(device.displayName).")
+            case .clearData(let package):
+                Text("All settings, accounts and files stored by \(package.packageName) will be erased. The app stays installed.")
+            }
+        }
+    }
+
+    private var confirmationTitle: LocalizedStringKey {
+        switch pendingAction {
+        case .uninstall: "Uninstall App?"
+        case .clearData: "Clear App Data?"
+        case nil: ""
         }
     }
 
@@ -106,10 +159,11 @@ struct ApplicationsPanelView: View {
             .fixedSize()
 
             Picker("View", selection: $displayMode) {
-                Image(systemName: "list.bullet").tag(DisplayMode.list)
-                Image(systemName: "square.grid.2x2").tag(DisplayMode.grid)
+                Label("List", systemImage: "list.bullet").tag(DisplayMode.list)
+                Label("Grid", systemImage: "square.grid.2x2").tag(DisplayMode.grid)
             }
             .pickerStyle(.segmented)
+            .labelStyle(.iconOnly)
             .labelsHidden()
             .fixedSize()
 
@@ -127,6 +181,10 @@ struct ApplicationsPanelView: View {
 
             Spacer()
 
+            Text("\(filteredPackages.count) apps")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+
             TextField("Search apps or packages", text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 190)
@@ -134,14 +192,13 @@ struct ApplicationsPanelView: View {
             Button {
                 Task { await loadPackages() }
             } label: {
-                Image(systemName: "arrow.clockwise")
+                Label("Refresh app list", systemImage: "arrow.clockwise")
+                    .labelStyle(.iconOnly)
             }
             .help("Refresh app list")
             .disabled(isLoading || isPerformingAction)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .panelBar()
     }
 
     // MARK: - Content Area (List vs Grid)
@@ -200,6 +257,7 @@ struct ApplicationsPanelView: View {
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .truncationMode(.middle)
             }
         }
         .contextMenu(forSelectionType: ADBAppPackage.ID.self) { selectedIDs in
@@ -208,10 +266,14 @@ struct ApplicationsPanelView: View {
                 Button("Force Stop") { Task { await forceStop(pkg) } }
                 Divider()
                 Button("Export APK to Mac…") { promptExportAPK(pkg) }
-                Button("Clear App Data") { Task { await clearData(pkg) } }
+                Button("Clear App Data…") { pendingAction = .clearData(pkg) }
                 Divider()
-                Button("Copy Package Name") { copyText(pkg.packageName) }
-                Button("Uninstall", role: .destructive) { Task { await uninstall(pkg) } }
+                Button("Copy Package Name") { Pasteboard.copy(pkg.packageName) }
+                Button("Uninstall…", role: .destructive) { pendingAction = .uninstall(pkg) }
+            }
+        } primaryAction: { selectedIDs in
+            if let firstID = selectedIDs.first, let pkg = packages.first(where: { $0.id == firstID }) {
+                Task { await launch(pkg) }
             }
         }
         .overlay { dropZoneOverlay }
@@ -231,7 +293,6 @@ struct ApplicationsPanelView: View {
 
     private func packageGridItem(pkg: ADBAppPackage) -> some View {
         let isSelected = selectedPackageID == pkg.id
-        let itemBgColor = isSelected ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.06)
 
         return Button {
             selectedPackageID = pkg.id
@@ -253,15 +314,26 @@ struct ApplicationsPanelView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 120)
-            .background(itemBgColor, in: RoundedRectangle(cornerRadius: 10))
+            .background(
+                isSelected ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.06),
+                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
             .overlay {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(Color.accentColor, lineWidth: 2)
                 }
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .contextMenu {
+            Button("Launch App") { Task { await launch(pkg) } }
+            Button("Force Stop") { Task { await forceStop(pkg) } }
+            Divider()
+            Button("Copy Package Name") { Pasteboard.copy(pkg.packageName) }
+            Button("Uninstall…", role: .destructive) { pendingAction = .uninstall(pkg) }
+        }
     }
 
     private var dropZoneOverlay: some View {
@@ -274,8 +346,9 @@ struct ApplicationsPanelView: View {
                         Label("Drop an .apk file to install it on the device", systemImage: "arrow.down.app.fill")
                             .font(.title2.bold())
                             .padding()
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
                     }
+                    .allowsHitTesting(false)
             }
         }
     }
@@ -293,9 +366,18 @@ struct ApplicationsPanelView: View {
                     Text(pkg.displayName)
                         .font(.headline)
                         .lineLimit(2)
-                    Text(pkg.isSystemApp ? String(localized: "System App") : String(localized: "User App"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        Text(pkg.isSystemApp ? String(localized: "System App") : String(localized: "User App"))
+                        if let details = selectedDetails, !details.isEnabled {
+                            Text("Disabled")
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(.orange.opacity(0.2), in: Capsule())
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
             }
 
@@ -303,7 +385,7 @@ struct ApplicationsPanelView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 LabeledContent("Package", value: pkg.packageName)
-                    .contextMenu { Button("Copy") { copyText(pkg.packageName) } }
+                    .contextMenu { Button("Copy") { Pasteboard.copy(pkg.packageName) } }
 
                 if let details = selectedDetails {
                     if let vName = details.versionName {
@@ -325,6 +407,7 @@ struct ApplicationsPanelView: View {
                     if let dataDir = details.dataDir {
                         LabeledContent("Data Path", value: dataDir)
                             .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                 } else {
                     ProgressView()
@@ -333,10 +416,10 @@ struct ApplicationsPanelView: View {
                 }
             }
             .font(.caption)
+            .textSelection(.enabled)
 
             Divider()
 
-            // Actions Buttons
             VStack(spacing: 8) {
                 HStack(spacing: 8) {
                     Button {
@@ -362,9 +445,9 @@ struct ApplicationsPanelView: View {
                 }
 
                 Button {
-                    Task { await clearData(pkg) }
+                    pendingAction = .clearData(pkg)
                 } label: {
-                    Label("Clear App Data", systemImage: "eraser")
+                    Label("Clear App Data…", systemImage: "eraser")
                         .frame(maxWidth: .infinity)
                 }
 
@@ -378,9 +461,9 @@ struct ApplicationsPanelView: View {
                 }
 
                 Button(role: .destructive) {
-                    Task { await uninstall(pkg) }
+                    pendingAction = .uninstall(pkg)
                 } label: {
-                    Label("Uninstall App", systemImage: "trash")
+                    Label("Uninstall App…", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -394,28 +477,6 @@ struct ApplicationsPanelView: View {
         .background(.background)
     }
 
-    // MARK: - Banner Helpers
-
-    private func bannerView(text: String, isError: Bool) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                .foregroundStyle(isError ? .red : .green)
-            Text(text)
-                .font(.caption)
-            Spacer()
-            Button {
-                if isError { errorMessage = nil } else { actionBanner = nil }
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .background(isError ? Color.red.opacity(0.12) : Color.green.opacity(0.12))
-    }
-
     // MARK: - Actions
 
     private func loadPackages() async {
@@ -425,13 +486,13 @@ struct ApplicationsPanelView: View {
         defer { isLoading = false }
 
         do {
-            let includeSystem = (filterScope == .all)
-            let fetched = try await workspace.client.listInstalledPackages(
-                includeSystem: includeSystem,
+            packages = try await workspace.client.listInstalledPackages(
+                includeSystem: filterScope == .all,
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            packages = fetched
+        } catch is CancellationError {
+            // Superseded by a newer load; not an error.
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -446,53 +507,51 @@ struct ApplicationsPanelView: View {
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            self.selectedDetails = details
+            // The selection may have moved on while dumpsys was running.
+            guard selectedPackageID == pkg.id else { return }
+            selectedDetails = details
         } catch {
             // Keep existing or nil on dumpsys failure
         }
     }
 
-    private func launch(_ pkg: ADBAppPackage) async {
-        guard let adbPath = workspace.settings.resolvedADBPath else { return }
+    private func perform(_ work: () async throws -> String) async {
         isPerformingAction = true
         defer { isPerformingAction = false }
         do {
-            try await workspace.client.launchApp(packageName: pkg.packageName, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = String(localized: "\(pkg.displayName) launched.")
+            actionBanner = try await work()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    private func launch(_ pkg: ADBAppPackage) async {
+        guard let adbPath = workspace.settings.resolvedADBPath else { return }
+        await perform {
+            try await workspace.client.launchApp(packageName: pkg.packageName, adbPath: adbPath, deviceSerial: device.id)
+            return String(localized: "\(pkg.displayName) launched.")
         }
     }
 
     private func forceStop(_ pkg: ADBAppPackage) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        isPerformingAction = true
-        defer { isPerformingAction = false }
-        do {
+        await perform {
             try await workspace.client.forceStopApp(packageName: pkg.packageName, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = String(localized: "\(pkg.displayName) was stopped.")
-        } catch {
-            errorMessage = error.localizedDescription
+            return String(localized: "\(pkg.displayName) was stopped.")
         }
     }
 
     private func clearData(_ pkg: ADBAppPackage) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        isPerformingAction = true
-        defer { isPerformingAction = false }
-        do {
+        await perform {
             let out = try await workspace.client.clearAppData(packageName: pkg.packageName, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = String(localized: "Data cleared: \(out.trimmingCharacters(in: .whitespacesAndNewlines))")
-        } catch {
-            errorMessage = error.localizedDescription
+            return String(localized: "Data cleared: \(out.trimmingCharacters(in: .whitespacesAndNewlines))")
         }
     }
 
     private func toggleEnable(pkg: ADBAppPackage, currentlyEnabled: Bool) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        isPerformingAction = true
-        defer { isPerformingAction = false }
-        do {
+        await perform {
             _ = try await workspace.client.setPackageEnabled(
                 packageName: pkg.packageName,
                 enabled: !currentlyEnabled,
@@ -500,69 +559,47 @@ struct ApplicationsPanelView: View {
                 deviceSerial: device.id
             )
             await loadPackageDetails(pkg: pkg)
-            actionBanner = currentlyEnabled ? String(localized: "App disabled.") : String(localized: "App enabled.")
-        } catch {
-            errorMessage = error.localizedDescription
+            return currentlyEnabled ? String(localized: "App disabled.") : String(localized: "App enabled.")
         }
     }
 
     private func uninstall(_ pkg: ADBAppPackage) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        isPerformingAction = true
-        defer { isPerformingAction = false }
-        do {
+        await perform {
             let out = try await workspace.client.uninstallPackage(packageName: pkg.packageName, keepData: false, adbPath: adbPath, deviceSerial: device.id)
-            actionBanner = String(localized: "Uninstall result: \(out.trimmingCharacters(in: .whitespacesAndNewlines))")
             selectedPackageID = nil
             selectedDetails = nil
             await loadPackages()
-        } catch {
-            errorMessage = error.localizedDescription
+            return String(localized: "Uninstall result: \(out.trimmingCharacters(in: .whitespacesAndNewlines))")
         }
     }
 
     private func promptInstallAPK() {
         let openPanel = NSOpenPanel()
-        openPanel.allowedContentTypes = [UTType(filenameExtension: "apk")].compactMap { $0 }
-        openPanel.allowsMultipleSelection = false
+        openPanel.allowedContentTypes = [UTType(filenameExtension: "apk") ?? .data]
+        openPanel.allowsMultipleSelection = true
         openPanel.canChooseDirectories = false
 
         openPanel.begin { response in
-            guard response == .OK, let url = openPanel.url else { return }
+            guard response == .OK, !openPanel.urls.isEmpty else { return }
             Task {
-                await installAPK(url: url)
-            }
-        }
-    }
-
-    private func handleDropAPKs(_ providers: [NSItemProvider]) {
-        for provider in providers {
-            _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                guard let url, url.pathExtension.lowercased() == "apk" else { return }
-                Task { @MainActor in
-                    await self.installAPK(url: url)
-                }
+                for url in openPanel.urls { await installAPK(url: url) }
             }
         }
     }
 
     private func installAPK(url: URL) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        isPerformingAction = true
         actionBanner = String(localized: "Installing \(url.lastPathComponent)…")
-        defer { isPerformingAction = false }
-
-        do {
+        await perform {
             let result = try await workspace.client.installAPK(
                 localURL: url,
                 reinstall: true,
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            actionBanner = String(localized: "Installation complete: \(result.trimmingCharacters(in: .whitespacesAndNewlines))")
             await loadPackages()
-        } catch {
-            errorMessage = error.localizedDescription
+            return String(localized: "Installation complete: \(result.trimmingCharacters(in: .whitespacesAndNewlines))")
         }
     }
 
@@ -577,33 +614,22 @@ struct ApplicationsPanelView: View {
 
         savePanel.begin { response in
             guard response == .OK, let localDestinationURL = savePanel.url else { return }
-            Task {
-                await exportAPK(remotePath: remoteAPK, to: localDestinationURL)
-            }
+            Task { await exportAPK(remotePath: remoteAPK, to: localDestinationURL) }
         }
     }
 
     private func exportAPK(remotePath: String, to localURL: URL) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
-        isPerformingAction = true
         actionBanner = String(localized: "Downloading APK to Mac…")
-        defer { isPerformingAction = false }
-
-        do {
+        await perform {
             try await workspace.client.pullFile(
                 remoteSource: remotePath,
                 localDestinationURL: localURL,
                 adbPath: adbPath,
                 deviceSerial: device.id
             )
-            actionBanner = String(localized: "APK saved to \(localURL.lastPathComponent)")
-        } catch {
-            errorMessage = error.localizedDescription
+            NSWorkspace.shared.activateFileViewerSelecting([localURL])
+            return String(localized: "APK saved to \(localURL.lastPathComponent)")
         }
-    }
-
-    private func copyText(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
     }
 }

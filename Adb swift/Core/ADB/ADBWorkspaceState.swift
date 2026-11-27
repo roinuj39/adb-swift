@@ -13,10 +13,23 @@ final class ADBWorkspaceState {
     var adbVersion: String?
     var availableAVDs: [String] = []
     var isRefreshing: Bool = false
+
+    /// Short-lived confirmation shown at the bottom of the window (restart, emulator launch…).
     var statusBannerMessage: String?
+    /// Last ADB failure; stays visible until the next successful refresh or the user dismisses it.
     var lastErrorMessage: String?
 
+    /// Driven from the toolbar and the Devices menu command.
+    var isShowingDeviceManager = false
+
+    /// Live logcat and shell state per device, kept while the user visits other panels.
+    /// Not observed: panels create their session lazily while building their body, and the
+    /// sessions are observable themselves, so inserting one must not invalidate the view.
+    @ObservationIgnored private(set) var logcatSessions: [String: LogcatSession] = [:]
+    @ObservationIgnored private(set) var shellSessions: [String: ShellSession] = [:]
+
     private var monitorTask: Task<Void, Never>?
+    @ObservationIgnored private var statusDismissTask: Task<Void, Never>?
 
     /// Called with ready devices that appeared/disappeared; isInitial is true for the first device list.
     @ObservationIgnored var onReadyDevicesChanged: ((_ added: [ADBDevice], _ removed: [ADBDevice], _ isInitial: Bool) -> Void)?
@@ -27,9 +40,41 @@ final class ADBWorkspaceState {
         return devices.first(where: { $0.id == selectedDeviceID })
     }
 
+    var readyDevices: [ADBDevice] {
+        devices.filter { $0.state.isReady }
+    }
+
     var isADBConfigured: Bool {
         settings.resolvedADBPath != nil
     }
+
+    // MARK: - Per-device sessions
+
+    func logcatSession(for device: ADBDevice) -> LogcatSession {
+        if let session = logcatSessions[device.id] { return session }
+        let session = LogcatSession(serial: device.id)
+        logcatSessions[device.id] = session
+        return session
+    }
+
+    func shellSession(for device: ADBDevice) -> ShellSession {
+        if let session = shellSessions[device.id] { return session }
+        let session = ShellSession(serial: device.id)
+        shellSessions[device.id] = session
+        return session
+    }
+
+    private func dropSessions(notIn serials: Set<String>) {
+        for (serial, session) in logcatSessions where !serials.contains(serial) {
+            session.stop()
+            logcatSessions[serial] = nil
+        }
+        for serial in shellSessions.keys where !serials.contains(serial) {
+            shellSessions[serial] = nil
+        }
+    }
+
+    // MARK: - Monitoring
 
     func startMonitoring() {
         guard monitorTask == nil else { return }
@@ -53,6 +98,7 @@ final class ADBWorkspaceState {
     }
 
     func refreshEnvironmentAndDevices() async {
+        settings.revalidateToolPaths()
         guard let adbPath = settings.resolvedADBPath else {
             adbVersion = nil
             devices = []
@@ -80,6 +126,8 @@ final class ADBWorkspaceState {
             if let avds = try? await client.listAVDs(emulatorPath: emulatorPath) {
                 self.availableAVDs = avds
             }
+        } else {
+            availableAVDs = []
         }
     }
 
@@ -102,6 +150,8 @@ final class ADBWorkspaceState {
         if devices != newDevices {
             devices = newDevices
         }
+        dropSessions(notIn: Set(newDevices.map(\.id)))
+
         let added = newReady.filter { device in !oldReady.contains { $0.id == device.id } }
         let removed = oldReady.filter { device in !newReady.contains { $0.id == device.id } }
         if !added.isEmpty || !removed.isEmpty {
@@ -121,6 +171,21 @@ final class ADBWorkspaceState {
         }
     }
 
+    // MARK: - Status
+
+    /// Shows a confirmation at the bottom of the window that goes away on its own.
+    func showStatus(_ message: String, autoDismissAfter seconds: Double = 4) {
+        statusBannerMessage = message
+        statusDismissTask?.cancel()
+        statusDismissTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self, self.statusBannerMessage == message else { return }
+            self.statusBannerMessage = nil
+        }
+    }
+
+    // MARK: - Actions
+
     func restartADBServer() async {
         guard let adbPath = settings.resolvedADBPath else { return }
         isRefreshing = true
@@ -129,7 +194,7 @@ final class ADBWorkspaceState {
 
         do {
             try await client.restartServer(adbPath: adbPath)
-            statusBannerMessage = String(localized: "ADB server restarted successfully.")
+            showStatus(String(localized: "ADB server restarted successfully."))
             await refreshEnvironmentAndDevices()
         } catch {
             lastErrorMessage = error.localizedDescription
@@ -181,6 +246,6 @@ final class ADBWorkspaceState {
             throw ADBError.processLaunchFailed(reason: String(localized: "The 'emulator' binary from the Android SDK was not found."))
         }
         try client.launchAVD(name: name, wipeData: wipeData, emulatorPath: emulatorPath)
-        statusBannerMessage = String(localized: "Starting emulator '\(name)'…")
+        showStatus(String(localized: "Starting emulator '\(name)'…"), autoDismissAfter: 8)
     }
 }

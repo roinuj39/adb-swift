@@ -13,12 +13,13 @@ struct ProcessesPanelView: View {
     @State private var isLoading: Bool = false
     @State private var statusMessage: String?
     @State private var errorMessage: String?
+    @State private var processPendingKill: ADBProcessItem?
 
-    var selectedProcess: ADBProcessItem? {
+    private var selectedProcess: ADBProcessItem? {
         processes.first(where: { $0.id == selectedPID })
     }
 
-    var filteredProcesses: [ADBProcessItem] {
+    private var filteredProcesses: [ADBProcessItem] {
         let base = searchText.isEmpty
             ? processes
             : processes.filter {
@@ -35,17 +36,10 @@ struct ProcessesPanelView: View {
             Divider()
 
             if let errorMessage {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
-                    Text(errorMessage)
-                        .font(.caption)
-                    Spacer()
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(.red.opacity(0.12))
-                Divider()
+                InlineBanner(kind: .error, text: errorMessage, onDismiss: { self.errorMessage = nil })
+            }
+            if let statusMessage {
+                InlineBanner(kind: .info, text: statusMessage, onDismiss: { self.statusMessage = nil })
             }
 
             Table(filteredProcesses, selection: $selectedPID, sortOrder: $sortOrder) {
@@ -74,21 +68,21 @@ struct ProcessesPanelView: View {
                 .width(min: 80, ideal: 100, max: 130)
 
                 TableColumn("CPU %", value: \.cpuPercent) { proc in
-                    Text(String(format: "%.1f%%", proc.cpuPercent))
+                    Text(Formatters.percent(proc.cpuPercent))
                         .font(.body.monospacedDigit())
                         .foregroundStyle(proc.cpuPercent > 20 ? .orange : .primary)
                 }
                 .width(min: 70, ideal: 85, max: 100)
 
                 TableColumn("MEM %", value: \.memPercent) { proc in
-                    Text(String(format: "%.1f%%", proc.memPercent))
+                    Text(Formatters.percent(proc.memPercent))
                         .font(.body.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
                 .width(min: 70, ideal: 85, max: 100)
 
                 TableColumn("RSS Memory", value: \.rssKB) { proc in
-                    Text(ByteCountFormatter.string(fromByteCount: proc.rssBytes, countStyle: .memory))
+                    Text(Formatters.bytes(proc.rssBytes, style: .memory))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -96,16 +90,25 @@ struct ProcessesPanelView: View {
             }
             .contextMenu(forSelectionType: ADBProcessItem.ID.self) { selectedIDs in
                 if let firstID = selectedIDs.first, let proc = processes.first(where: { $0.id == firstID }) {
-                    Button("Terminate Process (kill / force-stop)", role: .destructive) {
-                        Task { await killProcess(proc) }
+                    Button("Terminate Process…", role: .destructive) {
+                        processPendingKill = proc
                     }
                     Button("Copy Process Name") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(proc.name, forType: .string)
+                        Pasteboard.copy(proc.name)
+                    }
+                    if proc.name.contains("."), !proc.name.hasPrefix("/") {
+                        Button("Show in Applications") {
+                            workspace.selectedPanel = .applications
+                        }
                     }
                 }
             }
+            .onDeleteCommand {
+                if let selectedProcess { processPendingKill = selectedProcess }
+            }
         }
+        .animation(.default, value: errorMessage == nil)
+        .animation(.default, value: statusMessage == nil)
         .task(id: "\(device.id):\(autoRefresh)") {
             await loadProcesses()
             guard autoRefresh else { return }
@@ -114,6 +117,14 @@ struct ProcessesPanelView: View {
                 if Task.isCancelled || !autoRefresh { break }
                 await loadProcesses()
             }
+        }
+        .confirmationDialog("Terminate Process?", item: $processPendingKill, titleVisibility: .visible) { proc in
+            Button("Terminate \(proc.name)", role: .destructive) {
+                Task { await killProcess(proc) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { proc in
+            Text("PID \(proc.pid) will receive SIGKILL; app packages are also force-stopped. Unsaved data in that app is lost.")
         }
     }
 
@@ -136,18 +147,13 @@ struct ProcessesPanelView: View {
                     .frame(height: 18)
 
                 Button(role: .destructive) {
-                    Task { await killProcess(proc) }
+                    processPendingKill = proc
                 } label: {
-                    Label("Kill Process (\(proc.pid))", systemImage: "xmark.octagon.fill")
+                    Label("Terminate (\(proc.pid))…", systemImage: "xmark.octagon.fill")
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
-            }
-
-            if let statusMessage {
-                Text(statusMessage)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .help("Kill the selected process (⌫)")
             }
 
             Spacer()
@@ -160,9 +166,7 @@ struct ProcessesPanelView: View {
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 230)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .panelBar()
     }
 
     private func loadProcesses() async {
@@ -171,9 +175,10 @@ struct ProcessesPanelView: View {
         defer { isLoading = false }
 
         do {
-            let list = try await workspace.client.fetchProcesses(adbPath: adbPath, deviceSerial: device.id)
-            processes = list
+            processes = try await workspace.client.fetchProcesses(adbPath: adbPath, deviceSerial: device.id)
             errorMessage = nil
+        } catch is CancellationError {
+            // Superseded by a newer load; not an error.
         } catch {
             errorMessage = error.localizedDescription
         }

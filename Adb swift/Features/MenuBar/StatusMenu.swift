@@ -26,7 +26,7 @@ struct StatusMenu: View {
     private var manager: ScrcpyCompanionOverlayManager { .shared }
 
     var body: some View {
-        let ready = workspace.devices.filter { $0.state.isReady }
+        let ready = workspace.readyDevices
 
         if ready.isEmpty {
             Text("No Devices Connected")
@@ -71,7 +71,7 @@ struct StatusMenu: View {
 
         Divider()
 
-        Button("Copy Screenshot", action: copyScreenshot)
+        Button("Copy Screenshot") { QuickActions.copyScreenshot(workspace: workspace) }
             .disabled(ready.isEmpty)
         Button("Install APK…") { QuickActions.promptInstallAPK(workspace: workspace) }
             .disabled(ready.isEmpty)
@@ -103,20 +103,5 @@ struct StatusMenu: View {
         }
         SettingsLink { Text("Settings…") }
         Button("Quit") { NSApp.terminate(nil) }
-    }
-
-    private func copyScreenshot() {
-        guard let adbPath = workspace.settings.resolvedADBPath,
-              let device = ScrcpyCompanionOverlayManager.activeDevice(in: workspace) else { return }
-        let client = workspace.client
-        Task {
-            do {
-                let png = try await client.captureScreenshotPNG(adbPath: adbPath, deviceSerial: device.id)
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setData(png, forType: .png)
-            } catch {
-                manager.lastError = String(localized: "Could not take screenshot: \(error.localizedDescription)")
-            }
-        }
     }
 }

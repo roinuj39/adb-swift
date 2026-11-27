@@ -14,12 +14,12 @@ nonisolated enum LogcatSeverity: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .verbose: return "Verbose"
-        case .debug: return "Debug"
-        case .info: return "Info"
-        case .warning: return "Warn"
-        case .error: return "Error"
-        case .fatal: return "Fatal"
+        case .verbose: String(localized: "Verbose")
+        case .debug: String(localized: "Debug")
+        case .info: String(localized: "Info")
+        case .warning: String(localized: "Warn")
+        case .error: String(localized: "Error")
+        case .fatal: String(localized: "Fatal")
         }
     }
 

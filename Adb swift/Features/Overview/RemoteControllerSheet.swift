@@ -9,6 +9,26 @@ struct RemoteControllerSheet: View {
     @State private var inputText: String = ""
     @State private var statusMessage: String?
     @State private var isError = false
+    @State private var pendingReboot: RebootMode?
+
+    private enum RebootMode: String, Identifiable {
+        case system, recovery, bootloader
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .system: String(localized: "Reboot System")
+            case .recovery: String(localized: "Recovery Mode")
+            case .bootloader: String(localized: "Bootloader Mode")
+            }
+        }
+
+        /// Argument for `adb reboot`; nil is a normal reboot.
+        var adbArgument: String? {
+            self == .system ? nil : rawValue
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -37,6 +57,19 @@ struct RemoteControllerSheet: View {
                     Button("Close") {
                         dismiss()
                     }
+                }
+            }
+            .confirmationDialog("Reboot \(device.displayName)?", item: $pendingReboot, titleVisibility: .visible) { mode in
+                Button(mode.title, role: .destructive) {
+                    Task { await reboot(mode) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { mode in
+                switch mode {
+                case .system:
+                    Text("The device will restart. Mirroring and clipboard sync stop until it comes back.")
+                case .recovery, .bootloader:
+                    Text("The device will leave Android and will not appear in the app until it boots normally again.")
                 }
             }
         }
@@ -159,20 +192,12 @@ struct RemoteControllerSheet: View {
     private var rebootSection: some View {
         GroupBox("Reboot Options (adb reboot)") {
             HStack(spacing: 10) {
-                Button("Reboot System") {
-                    Task { await reboot(mode: nil) }
+                ForEach([RebootMode.system, .recovery, .bootloader]) { mode in
+                    Button(mode.title) {
+                        pendingReboot = mode
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
-
-                Button("Recovery Mode") {
-                    Task { await reboot(mode: "recovery") }
-                }
-                .frame(maxWidth: .infinity)
-
-                Button("Bootloader Mode") {
-                    Task { await reboot(mode: "bootloader") }
-                }
-                .frame(maxWidth: .infinity)
             }
             .padding(6)
         }
@@ -239,10 +264,10 @@ struct RemoteControllerSheet: View {
         }
     }
 
-    private func reboot(mode: String?) async {
+    private func reboot(_ mode: RebootMode) async {
         guard let adbPath = workspace.settings.resolvedADBPath else { return }
         do {
-            try await workspace.client.rebootDevice(mode: mode, adbPath: adbPath, deviceSerial: device.id)
+            try await workspace.client.rebootDevice(mode: mode.adbArgument, adbPath: adbPath, deviceSerial: device.id)
             statusMessage = String(localized: "Reboot command sent.")
             isError = false
         } catch {

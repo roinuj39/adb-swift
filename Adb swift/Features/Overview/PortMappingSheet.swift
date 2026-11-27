@@ -237,15 +237,11 @@ struct PortMappingSheet: View {
         isLoading = true
         defer { isLoading = false }
 
-        do {
-            try? await workspace.client.removeAllPortMappings(direction: .forward, adbPath: adbPath, deviceSerial: device.id)
-            try? await workspace.client.removeAllPortMappings(direction: .reverse, adbPath: adbPath, deviceSerial: device.id)
-            feedbackMessage = String(localized: "All forwards were deleted.")
-            isErrorFeedback = false
-            await loadRules()
-        } catch {
-            feedbackMessage = error.localizedDescription
-            isErrorFeedback = true
-        }
+        // Each direction fails on its own when it has no rules, so errors are ignored per call.
+        try? await workspace.client.removeAllPortMappings(direction: .forward, adbPath: adbPath, deviceSerial: device.id)
+        try? await workspace.client.removeAllPortMappings(direction: .reverse, adbPath: adbPath, deviceSerial: device.id)
+        feedbackMessage = String(localized: "All forwards were deleted.")
+        isErrorFeedback = false
+        await loadRules()
     }
 }

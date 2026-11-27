@@ -8,29 +8,26 @@ extension ADBClient {
         // instead of returning the symlink entry itself.
         let cleanPath = path.trimmingCharacters(in: .whitespacesAndNewlines)
         let dirPath = cleanPath.hasSuffix("/") ? cleanPath : "\(cleanPath)/"
-        let escapedPath = dirPath.replacingOccurrences(of: "\"", with: "\\\"")
         let raw = try await runADB(
             adbPath: adbPath,
-            arguments: ["shell", "ls -la \"\(escapedPath)\" 2>/dev/null; true"],
+            arguments: ["shell", "ls -la \(Self.shellQuoted(dirPath)) 2>/dev/null; true"],
             deviceSerial: deviceSerial
         )
         return ADBFileItem.parseListOutput(raw, parentDirectory: cleanPath.isEmpty ? "/" : cleanPath)
     }
 
     func createDirectory(at path: String, adbPath: String, deviceSerial: String) async throws {
-        let escaped = "\"\(path)\""
         _ = try await runADB(
             adbPath: adbPath,
-            arguments: ["shell", "mkdir", "-p", escaped],
+            arguments: ["shell", "mkdir -p \(Self.shellQuoted(path))"],
             deviceSerial: deviceSerial
         )
     }
 
     func deleteFileOrDirectory(at path: String, adbPath: String, deviceSerial: String) async throws {
-        let escaped = "\"\(path)\""
         _ = try await runADB(
             adbPath: adbPath,
-            arguments: ["shell", "rm", "-rf", escaped],
+            arguments: ["shell", "rm -rf \(Self.shellQuoted(path))"],
             deviceSerial: deviceSerial
         )
     }
@@ -38,7 +35,7 @@ extension ADBClient {
     func renameFileOrDirectory(from oldPath: String, to newPath: String, adbPath: String, deviceSerial: String) async throws {
         _ = try await runADB(
             adbPath: adbPath,
-            arguments: ["shell", "mv", "\"\(oldPath)\"", "\"\(newPath)\""],
+            arguments: ["shell", "mv \(Self.shellQuoted(oldPath)) \(Self.shellQuoted(newPath))"],
             deviceSerial: deviceSerial
         )
     }
@@ -62,7 +59,7 @@ extension ADBClient {
     func readFileSnippet(at remotePath: String, maxBytes: Int = 100_000, adbPath: String, deviceSerial: String) async throws -> String {
         let rawData = try await runADBData(
             adbPath: adbPath,
-            arguments: ["shell", "head", "-c", "\(maxBytes)", "\"\(remotePath)\""],
+            arguments: ["shell", "head -c \(maxBytes) \(Self.shellQuoted(remotePath))"],
             deviceSerial: deviceSerial
         )
         return String(decoding: rawData, as: UTF8.self)
@@ -71,21 +68,34 @@ extension ADBClient {
     func readImageFile(at remotePath: String, adbPath: String, deviceSerial: String) async throws -> Data {
         try await runADBData(
             adbPath: adbPath,
-            arguments: ["exec-out", "cat", "\"\(remotePath)\""],
+            arguments: ["exec-out", "cat \(Self.shellQuoted(remotePath))"],
             deviceSerial: deviceSerial
         )
     }
 
     // MARK: - Application Manager Operations
 
+    /// Lists packages; when `includeSystem` is true, user apps are still flagged correctly by
+    /// diffing against the third-party list, so the UI can tell them apart.
     func listInstalledPackages(includeSystem: Bool, adbPath: String, deviceSerial: String) async throws -> [ADBAppPackage] {
-        var args = ["shell", "pm", "list", "packages", "-f", "-u"]
-        if !includeSystem {
-            args.append("-3")
-        }
+        let thirdPartyRaw = try await runADB(
+            adbPath: adbPath,
+            arguments: ["shell", "pm", "list", "packages", "-f", "-u", "-3"],
+            deviceSerial: deviceSerial
+        )
+        let userPackages = ADBAppPackage.parseListOutput(thirdPartyRaw, isSystem: false)
+        guard includeSystem else { return userPackages }
 
-        let raw = try await runADB(adbPath: adbPath, arguments: args, deviceSerial: deviceSerial)
-        return ADBAppPackage.parseListOutput(raw, isSystem: includeSystem)
+        let allRaw = try await runADB(
+            adbPath: adbPath,
+            arguments: ["shell", "pm", "list", "packages", "-f", "-u"],
+            deviceSerial: deviceSerial
+        )
+        let userNames = Set(userPackages.map(\.packageName))
+        return ADBAppPackage.parseListOutput(allRaw, isSystem: true).map { package in
+            guard userNames.contains(package.packageName) else { return package }
+            return ADBAppPackage(packageName: package.packageName, isSystemApp: false, isEnabled: package.isEnabled, apkPath: package.apkPath)
+        }
     }
 
     func fetchPackageDetails(packageName: String, apkPath: String?, adbPath: String, deviceSerial: String) async throws -> ADBPackageDetails {

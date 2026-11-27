@@ -11,7 +11,7 @@ extension ADBClient {
         )
     }
 
-    func streamLogcat(adbPath: String, deviceSerial: String) -> AsyncThrowingStream<String, Error> {
+    nonisolated func streamLogcat(adbPath: String, deviceSerial: String) -> AsyncThrowingStream<String, Error> {
         streamADBLines(
             adbPath: adbPath,
             arguments: ["logcat", "-v", "threadtime", "-T", "250"],
@@ -60,7 +60,7 @@ extension ADBClient {
     // MARK: - Interactive Shell Operations
 
     func executeShellCommand(_ command: String, workingDirectory: String, adbPath: String, deviceSerial: String) async throws -> (output: String, newWorkingDirectory: String) {
-        let wrapped = "cd \"\(workingDirectory)\" 2>/dev/null; \(command); echo \"\"; echo \"__ADBSWIFT_PWD__:$(pwd)\""
+        let wrapped = "cd \(Self.shellQuoted(workingDirectory)) 2>/dev/null; \(command); echo \"\"; echo \"__ADBSWIFT_PWD__:$(pwd)\""
         let raw = try await runADB(
             adbPath: adbPath,
             arguments: ["shell", wrapped],

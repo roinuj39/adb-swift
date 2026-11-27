@@ -268,24 +268,37 @@ final class ScrcpyCompanionOverlayManager {
 
     // MARK: - Docked overlay
 
+    /// Follows the scrcpy window closely while one exists.
+    private static let trackingInterval: TimeInterval = 0.05
+    /// Cheap poll while nothing is mirroring, so the window list is not scanned 20 times a second all day.
+    private static let idleInterval: TimeInterval = 1.0
+    @ObservationIgnored private var trackingInterval: TimeInterval = 0
+
     func startMonitoring(workspace: ADBWorkspaceState) {
         self.workspace = workspace
         guard trackingTimer == nil else { return }
+        scheduleTracking(interval: Self.idleInterval)
+        updateOverlayPositionAndVisibility()
+    }
 
-        let timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+    private func scheduleTracking(interval: TimeInterval) {
+        guard interval != trackingInterval else { return }
+        trackingTimer?.invalidate()
+        trackingInterval = interval
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.updateOverlayPositionAndVisibility()
             }
         }
         RunLoop.main.add(timer, forMode: .common)
-        self.trackingTimer = timer
-        updateOverlayPositionAndVisibility()
+        trackingTimer = timer
     }
 
     private func updateOverlayPositionAndVisibility() {
         pruneEndedSessions()
         let window = findScrcpyWindow()
         if mirrorPID != window?.pid { mirrorPID = window?.pid }
+        scheduleTracking(interval: window != nil || !mirrorSessions.isEmpty ? Self.trackingInterval : Self.idleInterval)
 
         guard let workspace, let scrcpyQuartzBounds = window?.bounds else {
             hidePanel()
@@ -522,11 +535,8 @@ private struct ScrcpyDockedToolbarView: View {
         .padding(.vertical, 8)
         .padding(.horizontal, 6)
         .frame(width: 68)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.16), lineWidth: 1)
-        )
+        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+        .animation(.snappy, value: manager.isCollapsed)
     }
 
     private func dockButton(

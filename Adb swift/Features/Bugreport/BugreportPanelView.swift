@@ -14,11 +14,11 @@ struct BugreportPanelView: View {
     @State private var statusBanner: String?
     @State private var errorMessage: String?
 
-    var selectedSection: BugreportSection? {
+    private var selectedSection: BugreportSection? {
         sections.first(where: { $0.id == selectedSectionID }) ?? sections.first
     }
 
-    var filteredContent: String {
+    private var filteredContent: String {
         guard let content = selectedSection?.content else { return "" }
         if searchText.isEmpty { return content }
         return content
@@ -33,31 +33,10 @@ struct BugreportPanelView: View {
             Divider()
 
             if let statusBanner {
-                HStack(spacing: 8) {
-                    if isGeneratingZip {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    }
-                    Text(statusBanner).font(.caption)
-                    Spacer()
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(.blue.opacity(0.1))
-                Divider()
+                InlineBanner(kind: isGeneratingZip ? .progress : .success, text: statusBanner, onDismiss: isGeneratingZip ? nil : { self.statusBanner = nil })
             }
-
             if let errorMessage {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                    Text(errorMessage).font(.caption)
-                    Spacer()
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(.red.opacity(0.1))
-                Divider()
+                InlineBanner(kind: .error, text: errorMessage, onDismiss: { self.errorMessage = nil })
             }
 
             if isLoading {
@@ -88,6 +67,8 @@ struct BugreportPanelView: View {
                 }
             }
         }
+        .animation(.default, value: statusBanner == nil)
+        .animation(.default, value: errorMessage == nil)
         .task(id: device.id) {
             await loadDiagnostics()
         }
@@ -112,8 +93,7 @@ struct BugreportPanelView: View {
 
             if let section = selectedSection {
                 Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(section.content, forType: .string)
+                    Pasteboard.copy(section.content)
                     statusBanner = String(localized: "Section '\(section.title)' copied to the clipboard.")
                 } label: {
                     Label("Copy Section", systemImage: "doc.on.doc")
@@ -126,9 +106,7 @@ struct BugreportPanelView: View {
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 220)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .panelBar()
     }
 
     private func loadDiagnostics() async {
@@ -146,6 +124,8 @@ struct BugreportPanelView: View {
             if selectedSectionID == nil {
                 selectedSectionID = fetched.first?.id
             }
+        } catch is CancellationError {
+            // Superseded by a newer load; not an error.
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -154,16 +134,12 @@ struct BugreportPanelView: View {
     private func promptExportFullBugreportZip() {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [.zip]
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
         let cleanModel = device.displayName.replacingOccurrences(of: " ", with: "_")
-        savePanel.nameFieldStringValue = "bugreport_\(cleanModel)_\(formatter.string(from: Date())).zip"
+        savePanel.nameFieldStringValue = "bugreport_\(cleanModel)_\(Formatters.fileStamp()).zip"
 
         savePanel.begin { response in
             guard response == .OK, let url = savePanel.url else { return }
-            Task {
-                await generateZip(at: url)
-            }
+            Task { await generateZip(at: url) }
         }
     }
 
@@ -180,6 +156,7 @@ struct BugreportPanelView: View {
                 deviceSerial: device.id
             )
             statusBanner = String(localized: "Bugreport saved to \(destinationURL.lastPathComponent)")
+            NSWorkspace.shared.activateFileViewerSelecting([destinationURL])
         } catch {
             errorMessage = error.localizedDescription
             statusBanner = nil

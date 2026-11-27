@@ -79,7 +79,8 @@ Available in English and Spanish, with light and dark mode.
 - Android Studio's emulator (optional, only to start AVDs from the app)
 
 The app looks for the tools in `$ANDROID_HOME`, `$ANDROID_SDK_ROOT`, `~/Library/Android/sdk`,
-`/opt/homebrew/bin` and `/usr/local/bin`. If yours live elsewhere, set the paths in **Settings** (`⌘,`).
+`/opt/homebrew/bin` and `/usr/local/bin`. If yours live elsewhere, pick the binaries in
+**Settings → Tools** (`⌘,`) with the *Choose…* button.
 
 ## Build from source
 
@@ -120,7 +121,20 @@ When the same phone is connected over USB and Wi-Fi, mirroring prefers USB for l
 | :-- | :-- |
 | `⌘⇧M` | Start or stop mirroring |
 | `⌘⇧C` | Turn clipboard sync on or off |
+| `⌘⇧R` | Start or stop screen recording |
+| `⌘⇧S` | Copy a screenshot of the active device |
+| `⌘R` | Refresh the device list |
+| `⌘⇧D` | Open the device manager (Wi-Fi pairing, AVDs) |
+| `⌘1` … `⌘9` | Switch to one of the first nine panels (in sidebar order) |
+| `⌘K` | Clear the current panel (Logcat, Shell, Performance charts) |
+| `⌘L` | Type a path in the Files panel |
+| `↑` / `↓` | Recall previous commands in the Shell panel |
+| `⌘+` / `⌘−` / `⌘0` | Zoom in, zoom out, fit the screenshot to the window |
+| `⌫` | Delete the selected file or terminate the selected process (asks first) |
 | `⌘,` | Settings |
+
+Destructive actions (deleting files, uninstalling apps, clearing app data, killing processes, rebooting)
+always ask for confirmation. Logcat and Shell keep streaming and keep their history while you visit other panels.
 
 ## How clipboard sync works
 

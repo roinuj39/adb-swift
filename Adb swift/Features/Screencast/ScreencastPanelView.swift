@@ -48,7 +48,8 @@ struct ScreencastPanelView: View {
                 Button {
                     Task { await captureSingleFrame() }
                 } label: {
-                    Image(systemName: "arrow.clockwise")
+                    Label("Refresh Frame", systemImage: "arrow.clockwise")
+                        .labelStyle(.iconOnly)
                 }
                 .help("Refresh Frame")
 
@@ -244,7 +245,7 @@ struct ScreencastPanelView: View {
                 remoteActionTile(String(localized: "Home"), symbol: "house.fill", prominent: true) {
                     triggerKey(.home)
                 }
-                remoteActionTile(String(localized: "Recents"), symbol: "square.stack.3d.Forward.dottedline", prominent: true) {
+                remoteActionTile(String(localized: "Recents"), symbol: "square.on.square", prominent: true) {
                     triggerKey(.appSwitch)
                 }
             }

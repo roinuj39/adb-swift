@@ -33,17 +33,9 @@ struct LayoutPanelView: View {
             Divider()
 
             if let errorMessage {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
-                    Text(errorMessage)
-                        .font(.caption)
-                    Spacer()
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(.red.opacity(0.12))
-                Divider()
+                InlineBanner(kind: .error, text: errorMessage, actionTitle: "Retry", action: {
+                    Task { await captureLayout() }
+                }, onDismiss: { self.errorMessage = nil })
             }
 
             if isLoading {
@@ -282,14 +274,15 @@ struct LayoutPanelView: View {
                 Spacer()
                 if !value.isEmpty {
                     Button {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(value, forType: .string)
+                        Pasteboard.copy(value)
                     } label: {
-                        Image(systemName: "doc.on.doc")
+                        Label("Copy \(label)", systemImage: "doc.on.doc")
+                            .labelStyle(.iconOnly)
                             .font(.caption2)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
+                    .help("Copy \(label)")
                 }
             }
             Text(value.isEmpty ? "-" : value)
@@ -335,6 +328,8 @@ struct LayoutPanelView: View {
                 self.screenshotImage = img
             }
             self.selectedNodeID = allFlatNodes.first?.id
+        } catch is CancellationError {
+            // Superseded by a newer load; not an error.
         } catch {
             self.errorMessage = error.localizedDescription
         }

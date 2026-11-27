@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 actor ADBClient {
     static let shared = ADBClient()
@@ -10,70 +11,58 @@ actor ADBClient {
     }
 
     /// Executes an external binary and returns its raw stdout/stderr Data.
+    /// Cancelling the calling task terminates the child process.
     func executeProcess(
         executablePath: String,
         arguments: [String],
         extraEnvironment: [String: String] = [:]
     ) async throws -> CommandOutput {
-        try await withCheckedThrowingContinuation { continuation in
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: executablePath)
-            process.arguments = arguments
-            if !extraEnvironment.isEmpty {
-                process.environment = ProcessInfo.processInfo.environment.merging(extraEnvironment) { $1 }
-            }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executablePath)
+        process.arguments = arguments
+        if !extraEnvironment.isEmpty {
+            process.environment = ProcessInfo.processInfo.environment.merging(extraEnvironment) { $1 }
+        }
 
-            let stdoutPipe = Pipe()
-            let stderrPipe = Pipe()
-            process.standardOutput = stdoutPipe
-            process.standardError = stderrPipe
+        let stdoutPipe = Pipe()
+        let stderrPipe = Pipe()
+        process.standardOutput = stdoutPipe
+        process.standardError = stderrPipe
 
-            // Drain pipes concurrently on background queues to prevent buffer deadlocks on large outputs
-            let stdoutBox = DataCollector()
-            let stderrBox = DataCollector()
+        // Drain both pipes as data arrives so large outputs never fill the kernel buffer and deadlock.
+        let stdoutBox = DataCollector()
+        let stderrBox = DataCollector()
+        stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
+            stdoutBox.append(handle.availableData)
+        }
+        stderrPipe.fileHandleForReading.readabilityHandler = { handle in
+            stderrBox.append(handle.availableData)
+        }
 
-            stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
-                let chunk = handle.availableData
-                if !chunk.isEmpty {
-                    stdoutBox.append(chunk)
+        let box = ProcessBox(process)
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                process.terminationHandler = { terminatedProcess in
+                    stdoutPipe.fileHandleForReading.readabilityHandler = nil
+                    stderrPipe.fileHandleForReading.readabilityHandler = nil
+                    stdoutBox.append(stdoutPipe.fileHandleForReading.readDataToEndOfFile())
+                    stderrBox.append(stderrPipe.fileHandleForReading.readDataToEndOfFile())
+                    continuation.resume(returning: CommandOutput(
+                        stdout: stdoutBox.data,
+                        stderr: stderrBox.data,
+                        exitCode: terminatedProcess.terminationStatus
+                    ))
+                }
+                do {
+                    try process.run()
+                } catch {
+                    stdoutPipe.fileHandleForReading.readabilityHandler = nil
+                    stderrPipe.fileHandleForReading.readabilityHandler = nil
+                    continuation.resume(throwing: ADBError.processLaunchFailed(reason: error.localizedDescription))
                 }
             }
-
-            stderrPipe.fileHandleForReading.readabilityHandler = { handle in
-                let chunk = handle.availableData
-                if !chunk.isEmpty {
-                    stderrBox.append(chunk)
-                }
-            }
-
-            process.terminationHandler = { terminatedProcess in
-                stdoutPipe.fileHandleForReading.readabilityHandler = nil
-                stderrPipe.fileHandleForReading.readabilityHandler = nil
-
-                let remainingOut = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
-                if !remainingOut.isEmpty {
-                    stdoutBox.append(remainingOut)
-                }
-                let remainingErr = stderrPipe.fileHandleForReading.readDataToEndOfFile()
-                if !remainingErr.isEmpty {
-                    stderrBox.append(remainingErr)
-                }
-
-                let output = CommandOutput(
-                    stdout: stdoutBox.data,
-                    stderr: stderrBox.data,
-                    exitCode: terminatedProcess.terminationStatus
-                )
-                continuation.resume(returning: output)
-            }
-
-            do {
-                try process.run()
-            } catch {
-                stdoutPipe.fileHandleForReading.readabilityHandler = nil
-                stderrPipe.fileHandleForReading.readabilityHandler = nil
-                continuation.resume(throwing: ADBError.processLaunchFailed(reason: error.localizedDescription))
-            }
+        } onCancel: {
+            box.terminate()
         }
     }
 
@@ -83,20 +72,16 @@ actor ADBClient {
         arguments: [String],
         deviceSerial: String? = nil
     ) async throws -> Data {
-        var fullArgs: [String] = []
-        if let deviceSerial, !deviceSerial.isEmpty {
-            fullArgs.append(contentsOf: ["-s", deviceSerial])
-        }
-        fullArgs.append(contentsOf: arguments)
-
+        let fullArgs = Self.adbArguments(arguments, deviceSerial: deviceSerial)
         let output = try await executeProcess(executablePath: adbPath, arguments: fullArgs)
+        try Task.checkCancellation()
         guard output.exitCode == 0 else {
-            let errText = String(data: output.stderr, encoding: .utf8) ?? ""
-            let outText = String(data: output.stdout, encoding: .utf8) ?? ""
+            let errText = String(decoding: output.stderr, as: UTF8.self)
+            let outText = String(decoding: output.stdout, as: UTF8.self)
             throw ADBError.commandFailed(
                 command: (["adb"] + fullArgs).joined(separator: " "),
                 exitCode: output.exitCode,
-                stderr: errText.isEmpty ? outText : errText
+                stderr: errText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? outText : errText
             )
         }
         return output.stdout
@@ -118,15 +103,10 @@ actor ADBClient {
         arguments: [String],
         deviceSerial: String? = nil
     ) -> AsyncThrowingStream<String, Error> {
-        AsyncThrowingStream { continuation in
+        let fullArgs = Self.adbArguments(arguments, deviceSerial: deviceSerial)
+        return AsyncThrowingStream { continuation in
             let process = Process()
             process.executableURL = URL(fileURLWithPath: adbPath)
-
-            var fullArgs: [String] = []
-            if let deviceSerial, !deviceSerial.isEmpty {
-                fullArgs.append(contentsOf: ["-s", deviceSerial])
-            }
-            fullArgs.append(contentsOf: arguments)
             process.arguments = fullArgs
 
             let stdoutPipe = Pipe()
@@ -135,50 +115,71 @@ actor ADBClient {
             process.standardError = stderrPipe
 
             let lineBuffer = LineBuffer()
+            let stderrBox = DataCollector()
 
             stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
                 let data = handle.availableData
                 guard !data.isEmpty else { return }
-                let lines = lineBuffer.append(data)
-                for line in lines {
+                for line in lineBuffer.append(data) {
                     continuation.yield(line)
                 }
+            }
+            // stderr must be drained too, otherwise a chatty adb blocks on a full pipe.
+            stderrPipe.fileHandleForReading.readabilityHandler = { handle in
+                stderrBox.append(handle.availableData)
             }
 
             process.terminationHandler = { terminatedProcess in
                 stdoutPipe.fileHandleForReading.readabilityHandler = nil
+                stderrPipe.fileHandleForReading.readabilityHandler = nil
                 if let tail = lineBuffer.flushRemaining(), !tail.isEmpty {
                     continuation.yield(tail)
                 }
                 if terminatedProcess.terminationStatus == 0 || terminatedProcess.terminationReason == .uncaughtSignal {
                     continuation.finish()
                 } else {
-                    let errData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
-                    let errStr = String(data: errData, encoding: .utf8) ?? ""
+                    stderrBox.append(stderrPipe.fileHandleForReading.readDataToEndOfFile())
                     continuation.finish(
                         throwing: ADBError.commandFailed(
                             command: (["adb"] + fullArgs).joined(separator: " "),
                             exitCode: terminatedProcess.terminationStatus,
-                            stderr: errStr
+                            stderr: String(decoding: stderrBox.data, as: UTF8.self)
                         )
                     )
                 }
             }
 
+            let box = ProcessBox(process)
             continuation.onTermination = { _ in
                 stdoutPipe.fileHandleForReading.readabilityHandler = nil
-                if process.isRunning {
-                    process.terminate()
-                }
+                stderrPipe.fileHandleForReading.readabilityHandler = nil
+                box.terminate()
             }
 
             do {
                 try process.run()
             } catch {
                 stdoutPipe.fileHandleForReading.readabilityHandler = nil
+                stderrPipe.fileHandleForReading.readabilityHandler = nil
                 continuation.finish(throwing: ADBError.processLaunchFailed(reason: error.localizedDescription))
             }
         }
+    }
+
+    // MARK: - Helpers
+
+    nonisolated private static func adbArguments(_ arguments: [String], deviceSerial: String?) -> [String] {
+        var fullArgs: [String] = []
+        if let deviceSerial, !deviceSerial.isEmpty {
+            fullArgs.append(contentsOf: ["-s", deviceSerial])
+        }
+        fullArgs.append(contentsOf: arguments)
+        return fullArgs
+    }
+
+    /// Quotes a value for the device's `sh`, so spaces, quotes, `$`, `;` and `&` stay literal.
+    nonisolated static func shellQuoted(_ value: String) -> String {
+        "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
     // MARK: - High-level Phase 1 ADB Operations
@@ -243,56 +244,59 @@ actor ADBClient {
 
 // MARK: - Thread-safe helpers for Process Pipe reading
 
-private final class DataCollector: @unchecked Sendable {
-    private let lock = NSLock()
-    private var buffer = Data()
+/// Lets a cancellation handler reach the child process without capturing the non-Sendable `Process`.
+private nonisolated final class ProcessBox: @unchecked Sendable {
+    private let process: Process
 
-    nonisolated init() {}
-
-    nonisolated func append(_ chunk: Data) {
-        lock.lock()
-        buffer.append(chunk)
-        lock.unlock()
+    init(_ process: Process) {
+        self.process = process
     }
 
-    nonisolated var data: Data {
-        lock.lock()
-        defer { lock.unlock() }
-        return buffer
+    func terminate() {
+        if process.isRunning {
+            process.terminate()
+        }
     }
 }
 
-private final class LineBuffer: @unchecked Sendable {
-    private let lock = NSLock()
-    private var partial = Data()
+private nonisolated final class DataCollector: Sendable {
+    private let buffer = Mutex(Data())
 
-    nonisolated init() {}
-
-    nonisolated func append(_ chunk: Data) -> [String] {
-        lock.lock()
-        defer { lock.unlock() }
-        partial.append(chunk)
-
-        var lines: [String] = []
-        let newlineByte = UInt8(ascii: "\n")
-        while let range = partial.firstRange(of: Data([newlineByte])) {
-            let lineData = partial.subdata(in: partial.startIndex..<range.lowerBound)
-            partial.removeSubrange(partial.startIndex..<range.upperBound)
-            var line = String(decoding: lineData, as: UTF8.self)
-            if line.hasSuffix("\r") {
-                line.removeLast()
-            }
-            lines.append(line)
-        }
-        return lines
+    func append(_ chunk: Data) {
+        guard !chunk.isEmpty else { return }
+        buffer.withLock { $0.append(chunk) }
     }
 
-    nonisolated func flushRemaining() -> String? {
-        lock.lock()
-        defer { lock.unlock() }
-        guard !partial.isEmpty else { return nil }
-        let line = String(decoding: partial, as: UTF8.self)
-        partial.removeAll()
-        return line
+    var data: Data {
+        buffer.withLock { $0 }
+    }
+}
+
+private nonisolated final class LineBuffer: Sendable {
+    private let partial = Mutex(Data())
+
+    func append(_ chunk: Data) -> [String] {
+        partial.withLock { partial in
+            partial.append(chunk)
+            var lines: [String] = []
+            let newline = UInt8(ascii: "\n")
+            while let index = partial.firstIndex(of: newline) {
+                var line = String(decoding: partial[partial.startIndex..<index], as: UTF8.self)
+                partial.removeSubrange(partial.startIndex...index)
+                if line.hasSuffix("\r") {
+                    line.removeLast()
+                }
+                lines.append(line)
+            }
+            return lines
+        }
+    }
+
+    func flushRemaining() -> String? {
+        partial.withLock { partial in
+            guard !partial.isEmpty else { return nil }
+            defer { partial.removeAll() }
+            return String(decoding: partial, as: UTF8.self)
+        }
     }
 }

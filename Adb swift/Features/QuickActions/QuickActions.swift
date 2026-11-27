@@ -136,6 +136,23 @@ enum QuickActions {
         return String(match.1)
     }
 
+    // MARK: - Screenshot
+
+    /// Puts a PNG of the active device's screen on the Mac pasteboard.
+    static func copyScreenshot(workspace: ADBWorkspaceState) {
+        guard let (adbPath, device) = target(workspace) else { return }
+        let client = workspace.client
+        Task {
+            do {
+                let png = try await client.captureScreenshotPNG(adbPath: adbPath, deviceSerial: device.id)
+                Pasteboard.copy(pngData: png)
+                notify(String(localized: "Screenshot copied"), String(localized: "The screen of \(device.displayName) is on the clipboard."))
+            } catch {
+                manager.lastError = String(localized: "Could not take screenshot: \(error.localizedDescription)")
+            }
+        }
+    }
+
     // MARK: - Open link
 
     static func openCopiedLinkOnPhone(workspace: ADBWorkspaceState) {
