@@ -10,9 +10,9 @@ import SwiftUI
 final class ScrcpyCompanionOverlayManager {
     static let shared = ScrcpyCompanionOverlayManager()
 
-    private static let usbOptionsKey = "aya.mirroring.options.usb"
-    private static let wifiOptionsKey = "aya.mirroring.options.wifi"
-    private static let collapsedKey = "aya.mirroring.controlsCollapsed"
+    private static let usbOptionsKey = "adbswift.mirroring.options.usb"
+    private static let wifiOptionsKey = "adbswift.mirroring.options.wifi"
+    private static let collapsedKey = "adbswift.mirroring.controlsCollapsed"
 
     private var usbOptions: ScrcpyLaunchOptions {
         didSet { Self.save(usbOptions, forKey: Self.usbOptionsKey) }

@@ -3,10 +3,10 @@ import Observation
 
 @Observable
 final class AppSettings {
-    private static let customADBPathKey = "aya.settings.customADBPath"
-    private static let customScrcpyPathKey = "aya.settings.customScrcpyPath"
-    private static let customEmulatorPathKey = "aya.settings.customEmulatorPath"
-    private static let autoRefreshDevicesKey = "aya.settings.autoRefreshDevices"
+    private static let customADBPathKey = "adbswift.settings.customADBPath"
+    private static let customScrcpyPathKey = "adbswift.settings.customScrcpyPath"
+    private static let customEmulatorPathKey = "adbswift.settings.customEmulatorPath"
+    private static let autoRefreshDevicesKey = "adbswift.settings.autoRefreshDevices"
 
     var customADBPath: String {
         didSet {

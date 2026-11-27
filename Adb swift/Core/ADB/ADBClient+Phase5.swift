@@ -5,7 +5,7 @@ extension ADBClient {
     // MARK: - Layout Inspector Operations
 
     func dumpUIHierarchyXML(adbPath: String, deviceSerial: String) async throws -> [UILayoutNode] {
-        let dumpCommand = "uiautomator dump /sdcard/aya_uidump.xml >/dev/null 2>&1 && cat /sdcard/aya_uidump.xml && rm -f /sdcard/aya_uidump.xml"
+        let dumpCommand = "uiautomator dump /sdcard/adbswift_uidump.xml >/dev/null 2>&1 && cat /sdcard/adbswift_uidump.xml && rm -f /sdcard/adbswift_uidump.xml"
         let rawXML = try await runADB(
             adbPath: adbPath,
             arguments: ["shell", dumpCommand],

@@ -10,7 +10,7 @@ import Network
 /// so the version is read from the same scrcpy binary that ships the server jar.
 @MainActor
 final class ClipboardBridge {
-    private static let deviceJarPath = "/data/local/tmp/aya-clipboard-server.jar"
+    private static let deviceJarPath = "/data/local/tmp/adbswift-clipboard-server.jar"
     private static let setClipboardType: UInt8 = 9 // SC_CONTROL_MSG_TYPE_SET_CLIPBOARD
     private static let deviceClipboardType: UInt8 = 0 // DEVICE_MSG_TYPE_CLIPBOARD
     private static let deviceAckClipboardType: UInt8 = 1 // DEVICE_MSG_TYPE_ACK_CLIPBOARD

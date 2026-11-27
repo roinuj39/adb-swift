@@ -60,7 +60,7 @@ extension ADBClient {
     // MARK: - Interactive Shell Operations
 
     func executeShellCommand(_ command: String, workingDirectory: String, adbPath: String, deviceSerial: String) async throws -> (output: String, newWorkingDirectory: String) {
-        let wrapped = "cd \"\(workingDirectory)\" 2>/dev/null; \(command); echo \"\"; echo \"__AYA_PWD__:$(pwd)\""
+        let wrapped = "cd \"\(workingDirectory)\" 2>/dev/null; \(command); echo \"\"; echo \"__ADBSWIFT_PWD__:$(pwd)\""
         let raw = try await runADB(
             adbPath: adbPath,
             arguments: ["shell", wrapped],
@@ -70,9 +70,9 @@ extension ADBClient {
         var lines = raw.components(separatedBy: .newlines)
         var detectedPWD = workingDirectory
 
-        if let pwdIndex = lines.lastIndex(where: { $0.hasPrefix("__AYA_PWD__:") }) {
+        if let pwdIndex = lines.lastIndex(where: { $0.hasPrefix("__ADBSWIFT_PWD__:") }) {
             let pwdLine = lines[pwdIndex]
-            detectedPWD = String(pwdLine.dropFirst("__AYA_PWD__:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+            detectedPWD = String(pwdLine.dropFirst("__ADBSWIFT_PWD__:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
             lines.removeSubrange(pwdIndex..<lines.count)
         }
 

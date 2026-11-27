@@ -1,0 +1,111 @@
+# Adb Swift
+
+A native macOS app for working with Android devices over ADB, written in SwiftUI.
+It wraps `adb`, `scrcpy` and the Android emulator in a single window, and adds a menu bar icon
+for the things you do all day: phone mirroring and clipboard sync.
+
+> The UI is currently in Spanish.
+
+## Features
+
+- **Menu bar icon**: pick the active device, turn mirroring and clipboard sync on or off,
+  copy a phone screenshot to the Mac clipboard, see errors, and open the main window.
+- **One-click mirroring** via `scrcpy`, with a floating control bar docked to the mirroring window
+  (back, home, recents, power, volume, notifications, quick settings, screenshot).
+  USB and Wi-Fi keep separate quality profiles (resolution, bitrate, FPS, buffering).
+- **Background clipboard sync**: two-way Mac ⇄ Android clipboard without opening a mirroring window.
+  Items that password managers mark as concealed or transient are never sent to the phone.
+- **Device manager**: USB and Wi-Fi devices, wireless pairing (`adb pair` / `adb connect`),
+  switch to TCP/IP mode, start and wipe Android emulators (AVDs).
+- **Overview**: model, Android version, CPU, screen, storage, memory, battery, Wi-Fi IP;
+  root toggle, port forwarding (`adb forward` / `adb reverse`) and a remote control.
+- **Files**: browse the device file system, upload and download with drag and drop, rename, delete, preview.
+- **Applications**: list user and system apps, install APKs (drag and drop), uninstall, launch,
+  force stop, clear data, enable or disable, export the APK.
+- **Processes** and **Performance**: live process list with kill, and CPU / memory / temperature charts.
+- **Logcat**: live log stream with level, tag and text filters, pause and export.
+- **Shell**: interactive `adb shell` with history and a persistent working directory.
+- **Layout Inspector**: view hierarchy from `uiautomator dump`, highlighted on a screenshot, with tap simulation.
+- **Screenshot**, **WebView** debugging sockets, and **Bugreport** quick diagnostics or full `.zip` reports.
+
+## Requirements
+
+- macOS 27 or later
+- Xcode 27 or later (to build)
+- [Homebrew](https://brew.sh) (recommended, to install the tools below)
+- `adb` (required):
+
+  ```bash
+  brew install --cask android-platform-tools
+  ```
+
+- `scrcpy` (needed for mirroring and clipboard sync):
+
+  ```bash
+  brew install scrcpy
+  ```
+
+- Android Studio's emulator (optional, only to start AVDs from the app)
+
+The app looks for the tools in `$ANDROID_HOME`, `$ANDROID_SDK_ROOT`, `~/Library/Android/sdk`,
+`/opt/homebrew/bin` and `/usr/local/bin`. If yours live elsewhere, set the paths in **Settings** (`⌘,`).
+
+## Build and install
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/roinuj39/adb-swift.git
+   ```
+
+2. Open `Adb swift.xcodeproj` in Xcode.
+3. Select the **Adb swift** scheme and press `⌘R` to run, or build from the command line:
+
+   ```bash
+   xcodebuild -scheme "Adb swift" -configuration Release -derivedDataPath build
+   ```
+
+4. To install, copy `build/Build/Products/Release/Adb swift.app` to `/Applications`.
+
+Signing is set to *Automatic*. To run on your own Mac, pick your personal team under
+**Signing & Capabilities**, or sign to run locally.
+
+The app is not sandboxed on purpose: it has to launch `adb`, `scrcpy` and `emulator` as child processes.
+
+## Phone setup
+
+1. On the phone, open **Settings → About phone** and tap **Build number** seven times to enable Developer options.
+2. In **Developer options**, turn on **USB debugging**.
+3. Connect the phone by USB and accept the *Allow USB debugging* prompt.
+4. The device appears in the app (and in the menu bar menu) within a few seconds.
+
+For Wi-Fi, either turn on **Wireless debugging** and pair from the device manager,
+or connect once by USB and use the TCP/IP option in the device manager.
+When the same phone is connected over USB and Wi-Fi, mirroring prefers USB for lower latency.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| :-- | :-- |
+| `⌘⇧M` | Start or stop mirroring |
+| `⌘⇧C` | Turn clipboard sync on or off |
+| `⌘,` | Settings |
+
+## How clipboard sync works
+
+Clipboard sync runs the `scrcpy-server` that ships with your installed `scrcpy`, with video and audio
+turned off, and speaks its control protocol directly. The phone pushes clipboard changes to the Mac,
+and the Mac pasteboard is checked every half second for changes to send back. The server version is
+read from the same `scrcpy` binary, so keep both from the same install.
+
+## License
+
+Adb Swift is released under the [MIT License](LICENSE).
+
+Third-party notes:
+
+- `adb`, `scrcpy` and the Android emulator are not bundled; the app runs the copies installed on your Mac.
+  `scrcpy` is © Genymobile and Romain Vimont, licensed under Apache 2.0.
+- The Android robot in the app icon is reproduced or modified from work created and shared by Google
+  and used according to terms described in the Creative Commons 3.0 Attribution License.
+- Android is a trademark of Google LLC. This project is not affiliated with or endorsed by Google.
