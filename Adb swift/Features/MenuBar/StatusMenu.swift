@@ -1,0 +1,82 @@
+import AppKit
+import SwiftUI
+
+/// Menu bar icon; filled while mirroring or clipboard sync is running.
+struct StatusMenuIcon: View {
+    let workspace: ADBWorkspaceState
+    private var manager: ScrcpyCompanionOverlayManager { .shared }
+
+    var body: some View {
+        Image(systemName: manager.isMirroring || manager.isClipboardSyncing ? "iphone.radiowaves.left.and.right" : "iphone")
+            .task {
+                // Window may never open (or be closed); the menu still needs live devices.
+                workspace.startMonitoring()
+                manager.startMonitoring(workspace: workspace)
+            }
+    }
+}
+
+struct StatusMenu: View {
+    @Bindable var workspace: ADBWorkspaceState
+    @Environment(\.openWindow) private var openWindow
+    private var manager: ScrcpyCompanionOverlayManager { .shared }
+
+    var body: some View {
+        let ready = workspace.devices.filter { $0.state.isReady }
+
+        if ready.isEmpty {
+            Text("Sin dispositivos conectados")
+        } else {
+            Picker("Dispositivo", selection: $workspace.selectedDeviceID) {
+                ForEach(ready) { device in
+                    Text("\(device.displayName) · \(device.connectionBadgeText)").tag(Optional(device.id))
+                }
+            }
+        }
+
+        Divider()
+
+        Toggle("Mirroring", isOn: Binding(
+            get: { manager.isMirroring },
+            set: { _ in manager.toggleMirroring(workspace: workspace) }
+        ))
+
+        Toggle("Sincronizar clipboard", isOn: Binding(
+            get: { manager.isClipboardSyncing },
+            set: { _ in manager.toggleClipboardSync(workspace: workspace) }
+        ))
+
+        Button("Copiar captura de pantalla", action: copyScreenshot)
+            .disabled(ready.isEmpty)
+
+        if let error = manager.lastError {
+            Divider()
+            Text(error)
+            Button("Descartar aviso") { manager.lastError = nil }
+        }
+
+        Divider()
+
+        Button("Abrir ventana principal") {
+            openWindow(id: "main")
+            NSApp.activate()
+        }
+        SettingsLink { Text("Ajustes…") }
+        Button("Salir") { NSApp.terminate(nil) }
+    }
+
+    private func copyScreenshot() {
+        guard let adbPath = workspace.settings.resolvedADBPath,
+              let device = ScrcpyCompanionOverlayManager.activeDevice(in: workspace) else { return }
+        let client = workspace.client
+        Task {
+            do {
+                let png = try await client.captureScreenshotPNG(adbPath: adbPath, deviceSerial: device.id)
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setData(png, forType: .png)
+            } catch {
+                manager.lastError = "No se pudo tomar la captura: \(error.localizedDescription)"
+            }
+        }
+    }
+}

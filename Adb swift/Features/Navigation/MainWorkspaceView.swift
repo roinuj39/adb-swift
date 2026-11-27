@@ -24,7 +24,7 @@ struct MainWorkspaceView: View {
         .sheet(isPresented: $isShowingSettingsSheet) {
             NavigationStack {
                 SettingsView(workspace: workspace)
-                    .navigationTitle("Ajustes de AYA")
+                    .navigationTitle("Ajustes de Adb Swift")
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Listo") {

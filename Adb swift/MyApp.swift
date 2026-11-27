@@ -5,7 +5,7 @@ struct MyApp: App {
     @State private var workspace = ADBWorkspaceState()
 
     var body: some Scene {
-        WindowGroup("AYA for macOS") {
+        Window("Adb Swift", id: "main") {
             ContentView(workspace: workspace)
                 .frame(minWidth: 960, minHeight: 620)
         }
@@ -32,6 +32,12 @@ struct MyApp: App {
 
         Settings {
             SettingsView(workspace: workspace)
+        }
+
+        MenuBarExtra {
+            StatusMenu(workspace: workspace)
+        } label: {
+            StatusMenuIcon(workspace: workspace)
         }
     }
 }
